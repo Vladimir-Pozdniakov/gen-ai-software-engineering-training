@@ -43,6 +43,15 @@ cd homework-2/src/backend && .venv/bin/python -m pytest --cov=app --cov-report=t
 cd homework-2/src/frontend && npm test
 ```
 
+## 6. Dependency security audit
+
+```bash
+cd homework-2/src/frontend && npm audit
+cd homework-2/src/backend && .venv/bin/pip install pip-audit && .venv/bin/pip-audit -r requirements.txt
+```
+
+Both report no known vulnerabilities as of the last update (vite 8, vitest 5, @vitejs/plugin-vue 6).
+
 ## Sample data
 
 `demo/sample-data/sample_tickets.{csv,json,xml}` (50 / 20 / 30 tickets). Invalid files for negative tests are in `src/backend/tests/fixtures/` (`invalid_*`). Regenerate with `python scripts/generate_samples.py <dir>`.
