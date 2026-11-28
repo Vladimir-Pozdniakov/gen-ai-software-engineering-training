@@ -1,0 +1,62 @@
+[
+  {
+    "customer_id": "CUST-1001",
+    "customer_email": "not-an-email",
+    "customer_name": "Customer 1",
+    "subject": "Password reset email not received #1",
+    "description": "I requested a password reset three times but no email arrived. Please help me sign in again.",
+    "category": "account_access",
+    "priority": "high",
+    "status": "waiting_customer",
+    "assigned_to": null,
+    "tags": [
+      "vip",
+      "billing"
+    ],
+    "metadata": {
+      "source": "api",
+      "browser": "Firefox",
+      "device_type": "tablet"
+    }
+  },
+  {
+    "customer_id": "CUST-1002",
+    "customer_email": "customer2@example.com",
+    "customer_name": "Customer 2",
+    "subject": "App crashes on startup #2",
+    "description": "short",
+    "category": "technical_issue",
+    "priority": "low",
+    "status": "new",
+    "assigned_to": null,
+    "tags": [
+      "billing",
+      "mobile"
+    ],
+    "metadata": {
+      "source": "chat",
+      "browser": "Edge",
+      "device_type": "mobile"
+    }
+  },
+  {
+    "customer_id": "CUST-1003",
+    "customer_email": "customer3@example.com",
+    "customer_name": "Customer 3",
+    "subject": "Dashboard is very slow #3",
+    "description": "Loading the dashboard takes over a minute and sometimes fails with a timeout error message.",
+    "category": "nonsense",
+    "priority": "medium",
+    "status": "in_progress",
+    "assigned_to": null,
+    "tags": [
+      "mobile",
+      "followup"
+    ],
+    "metadata": {
+      "source": "web_form",
+      "browser": "Chrome",
+      "device_type": "mobile"
+    }
+  }
+]

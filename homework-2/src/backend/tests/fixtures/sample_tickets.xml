@@ -1,0 +1,594 @@
+<?xml version='1.0' encoding='utf-8'?>
+<tickets>
+  <ticket>
+    <customer_id>CUST-1070</customer_id>
+    <customer_email>customer70@example.com</customer_email>
+    <customer_name>Customer 70</customer_name>
+    <subject>Cannot log in to my account #70</subject>
+    <description>I can't access my account since the password reset. The 2FA code never arrives and I am locked out.</description>
+    <category>account_access</category>
+    <priority>low</priority>
+    <status>closed</status>
+    <assigned_to>agent.smith</assigned_to>
+    <tags>
+      <tag>web</tag>
+      <tag>followup</tag>
+    </tags>
+    <metadata>
+      <source>chat</source>
+      <browser>Safari</browser>
+      <device_type>desktop</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1071</customer_id>
+    <customer_email>customer71@example.com</customer_email>
+    <customer_name>Customer 71</customer_name>
+    <subject>Password reset email not received #71</subject>
+    <description>I requested a password reset three times but no email arrived. Please help me sign in again.</description>
+    <category>account_access</category>
+    <priority>medium</priority>
+    <status>closed</status>
+    <assigned_to>agent.smith</assigned_to>
+    <tags>
+      <tag>login</tag>
+      <tag>web</tag>
+    </tags>
+    <metadata>
+      <source>api</source>
+      <browser>Edge</browser>
+      <device_type>desktop</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1072</customer_id>
+    <customer_email>customer72@example.com</customer_email>
+    <customer_name>Customer 72</customer_name>
+    <subject>App crashes on startup #72</subject>
+    <description>The application crashes with an error right after the splash screen. It happens on every launch.</description>
+    <category>technical_issue</category>
+    <priority>medium</priority>
+    <status>in_progress</status>
+    <assigned_to>agent.smith</assigned_to>
+    <tags>
+      <tag>mobile</tag>
+      <tag>login</tag>
+    </tags>
+    <metadata>
+      <source>phone</source>
+      <browser>Chrome</browser>
+      <device_type>desktop</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1073</customer_id>
+    <customer_email>customer73@example.com</customer_email>
+    <customer_name>Customer 73</customer_name>
+    <subject>Dashboard is very slow #73</subject>
+    <description>Loading the dashboard takes over a minute and sometimes fails with a timeout error message.</description>
+    <category>technical_issue</category>
+    <priority>high</priority>
+    <status>in_progress</status>
+    <assigned_to>agent.smith</assigned_to>
+    <tags>
+      <tag>login</tag>
+      <tag>web</tag>
+    </tags>
+    <metadata>
+      <source>email</source>
+      <browser>Chrome</browser>
+      <device_type>mobile</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1074</customer_id>
+    <customer_email>customer74@example.com</customer_email>
+    <customer_name>Customer 74</customer_name>
+    <subject>Question about my invoice #74</subject>
+    <description>I was charged twice on my credit card this month. Could you check the invoice and refund the duplicate payment?</description>
+    <category>billing_question</category>
+    <priority>low</priority>
+    <status>waiting_customer</status>
+    <assigned_to>agent.jones</assigned_to>
+    <tags>
+      <tag>followup</tag>
+      <tag>login</tag>
+    </tags>
+    <metadata>
+      <source>web_form</source>
+      <browser>Firefox</browser>
+      <device_type>mobile</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1075</customer_id>
+    <customer_email>customer75@example.com</customer_email>
+    <customer_name>Customer 75</customer_name>
+    <subject>Update subscription billing details #75</subject>
+    <description>I need to change the credit card on my subscription before the next billing date.</description>
+    <category>billing_question</category>
+    <priority>low</priority>
+    <status>closed</status>
+    <assigned_to>agent.jones</assigned_to>
+    <tags>
+      <tag>vip</tag>
+      <tag>billing</tag>
+    </tags>
+    <metadata>
+      <source>chat</source>
+      <browser>Edge</browser>
+      <device_type>desktop</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1076</customer_id>
+    <customer_email>customer76@example.com</customer_email>
+    <customer_name>Customer 76</customer_name>
+    <subject>Please add dark mode #76</subject>
+    <description>A dark mode would be nice for night usage. This is just a suggestion for a future enhancement.</description>
+    <category>feature_request</category>
+    <priority>medium</priority>
+    <status>waiting_customer</status>
+    <assigned_to>agent.smith</assigned_to>
+    <tags>
+      <tag>followup</tag>
+      <tag>billing</tag>
+    </tags>
+    <metadata>
+      <source>phone</source>
+      <browser>Firefox</browser>
+      <device_type>mobile</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1077</customer_id>
+    <customer_email>customer77@example.com</customer_email>
+    <customer_name>Customer 77</customer_name>
+    <subject>Feature request: export to PDF #77</subject>
+    <description>Could you add an export to PDF option for reports? It would improve our weekly workflow a lot.</description>
+    <category>feature_request</category>
+    <priority>high</priority>
+    <status>waiting_customer</status>
+    <assigned_to>agent.smith</assigned_to>
+    <tags>
+      <tag>followup</tag>
+      <tag>vip</tag>
+    </tags>
+    <metadata>
+      <source>chat</source>
+      <browser>Safari</browser>
+      <device_type>tablet</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1078</customer_id>
+    <customer_email>customer78@example.com</customer_email>
+    <customer_name>Customer 78</customer_name>
+    <subject>Bug: wrong total in cart #78</subject>
+    <description>Steps to reproduce: add two items, apply coupon. Expected total 90 but actual total shows 100. Defect in discount logic.</description>
+    <category>bug_report</category>
+    <priority>low</priority>
+    <status>in_progress</status>
+    <assigned_to>agent.smith</assigned_to>
+    <tags>
+      <tag>web</tag>
+      <tag>billing</tag>
+    </tags>
+    <metadata>
+      <source>phone</source>
+      <browser>Chrome</browser>
+      <device_type>mobile</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1079</customer_id>
+    <customer_email>customer79@example.com</customer_email>
+    <customer_name>Customer 79</customer_name>
+    <subject>Bug: avatar upload fails #79</subject>
+    <description>Steps to reproduce: open profile, upload PNG over 2MB. Expected a preview, actual: nothing happens. Regression since last release.</description>
+    <category>bug_report</category>
+    <priority>urgent</priority>
+    <status>new</status>
+    <assigned_to>agent.jones</assigned_to>
+    <tags>
+      <tag>followup</tag>
+      <tag>web</tag>
+    </tags>
+    <metadata>
+      <source>chat</source>
+      <browser>Firefox</browser>
+      <device_type>desktop</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1080</customer_id>
+    <customer_email>customer80@example.com</customer_email>
+    <customer_name>Customer 80</customer_name>
+    <subject>General question about plans #80</subject>
+    <description>I would like to know more about the different plans your company offers for teams.</description>
+    <category>other</category>
+    <priority>medium</priority>
+    <status>resolved</status>
+    <assigned_to>agent.smith</assigned_to>
+    <tags>
+      <tag>web</tag>
+      <tag>followup</tag>
+    </tags>
+    <metadata>
+      <source>api</source>
+      <browser>Safari</browser>
+      <device_type>mobile</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1081</customer_id>
+    <customer_email>customer81@example.com</customer_email>
+    <customer_name>Customer 81</customer_name>
+    <subject>Production down - critical outage #81</subject>
+    <description>Our production system is down and this is critical. We see a 500 error on every API call, security team is alerted.</description>
+    <category>technical_issue</category>
+    <priority>medium</priority>
+    <status>resolved</status>
+    <assigned_to>agent.smith</assigned_to>
+    <tags>
+      <tag>vip</tag>
+      <tag>followup</tag>
+    </tags>
+    <metadata>
+      <source>web_form</source>
+      <browser>Chrome</browser>
+      <device_type>mobile</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1082</customer_id>
+    <customer_email>customer82@example.com</customer_email>
+    <customer_name>Customer 82</customer_name>
+    <subject>Important: blocking issue with sync #82</subject>
+    <description>This is an important and blocking error for our team, please fix asap. Sync fails with an exception.</description>
+    <category>technical_issue</category>
+    <priority>high</priority>
+    <status>new</status>
+    <assigned_to>agent.jones</assigned_to>
+    <tags>
+      <tag>vip</tag>
+      <tag>login</tag>
+    </tags>
+    <metadata>
+      <source>email</source>
+      <browser>Firefox</browser>
+      <device_type>desktop</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1083</customer_id>
+    <customer_email>customer83@example.com</customer_email>
+    <customer_name>Customer 83</customer_name>
+    <subject>Minor cosmetic typo on homepage #83</subject>
+    <description>There is a minor cosmetic typo in the footer of the homepage, nothing urgent at all.</description>
+    <category>other</category>
+    <priority>high</priority>
+    <status>in_progress</status>
+    <tags>
+      <tag>followup</tag>
+      <tag>vip</tag>
+    </tags>
+    <metadata>
+      <source>phone</source>
+      <browser>Firefox</browser>
+      <device_type>mobile</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1084</customer_id>
+    <customer_email>customer84@example.com</customer_email>
+    <customer_name>Customer 84</customer_name>
+    <subject>Cannot log in to my account #84</subject>
+    <description>I can't access my account since the password reset. The 2FA code never arrives and I am locked out.</description>
+    <category>account_access</category>
+    <priority>medium</priority>
+    <status>waiting_customer</status>
+    <tags>
+      <tag>billing</tag>
+      <tag>login</tag>
+    </tags>
+    <metadata>
+      <source>web_form</source>
+      <browser>Firefox</browser>
+      <device_type>mobile</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1085</customer_id>
+    <customer_email>customer85@example.com</customer_email>
+    <customer_name>Customer 85</customer_name>
+    <subject>Password reset email not received #85</subject>
+    <description>I requested a password reset three times but no email arrived. Please help me sign in again.</description>
+    <category>account_access</category>
+    <priority>urgent</priority>
+    <status>closed</status>
+    <tags>
+      <tag>mobile</tag>
+      <tag>billing</tag>
+    </tags>
+    <metadata>
+      <source>chat</source>
+      <browser>Edge</browser>
+      <device_type>tablet</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1086</customer_id>
+    <customer_email>customer86@example.com</customer_email>
+    <customer_name>Customer 86</customer_name>
+    <subject>App crashes on startup #86</subject>
+    <description>The application crashes with an error right after the splash screen. It happens on every launch.</description>
+    <category>technical_issue</category>
+    <priority>high</priority>
+    <status>new</status>
+    <assigned_to>agent.jones</assigned_to>
+    <tags>
+      <tag>login</tag>
+      <tag>web</tag>
+    </tags>
+    <metadata>
+      <source>web_form</source>
+      <browser>Safari</browser>
+      <device_type>tablet</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1087</customer_id>
+    <customer_email>customer87@example.com</customer_email>
+    <customer_name>Customer 87</customer_name>
+    <subject>Dashboard is very slow #87</subject>
+    <description>Loading the dashboard takes over a minute and sometimes fails with a timeout error message.</description>
+    <category>technical_issue</category>
+    <priority>urgent</priority>
+    <status>closed</status>
+    <tags>
+      <tag>mobile</tag>
+      <tag>billing</tag>
+    </tags>
+    <metadata>
+      <source>chat</source>
+      <browser>Safari</browser>
+      <device_type>desktop</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1088</customer_id>
+    <customer_email>customer88@example.com</customer_email>
+    <customer_name>Customer 88</customer_name>
+    <subject>Question about my invoice #88</subject>
+    <description>I was charged twice on my credit card this month. Could you check the invoice and refund the duplicate payment?</description>
+    <category>billing_question</category>
+    <priority>medium</priority>
+    <status>new</status>
+    <assigned_to>agent.smith</assigned_to>
+    <tags>
+      <tag>followup</tag>
+      <tag>vip</tag>
+    </tags>
+    <metadata>
+      <source>chat</source>
+      <browser>Safari</browser>
+      <device_type>tablet</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1089</customer_id>
+    <customer_email>customer89@example.com</customer_email>
+    <customer_name>Customer 89</customer_name>
+    <subject>Update subscription billing details #89</subject>
+    <description>I need to change the credit card on my subscription before the next billing date.</description>
+    <category>billing_question</category>
+    <priority>low</priority>
+    <status>in_progress</status>
+    <assigned_to>agent.smith</assigned_to>
+    <tags>
+      <tag>web</tag>
+      <tag>billing</tag>
+    </tags>
+    <metadata>
+      <source>api</source>
+      <browser>Edge</browser>
+      <device_type>mobile</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1090</customer_id>
+    <customer_email>customer90@example.com</customer_email>
+    <customer_name>Customer 90</customer_name>
+    <subject>Please add dark mode #90</subject>
+    <description>A dark mode would be nice for night usage. This is just a suggestion for a future enhancement.</description>
+    <category>feature_request</category>
+    <priority>low</priority>
+    <status>closed</status>
+    <assigned_to>agent.smith</assigned_to>
+    <tags>
+      <tag>mobile</tag>
+      <tag>web</tag>
+    </tags>
+    <metadata>
+      <source>web_form</source>
+      <browser>Safari</browser>
+      <device_type>mobile</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1091</customer_id>
+    <customer_email>customer91@example.com</customer_email>
+    <customer_name>Customer 91</customer_name>
+    <subject>Feature request: export to PDF #91</subject>
+    <description>Could you add an export to PDF option for reports? It would improve our weekly workflow a lot.</description>
+    <category>feature_request</category>
+    <priority>high</priority>
+    <status>resolved</status>
+    <assigned_to>agent.jones</assigned_to>
+    <tags>
+      <tag>billing</tag>
+      <tag>followup</tag>
+    </tags>
+    <metadata>
+      <source>api</source>
+      <browser>Chrome</browser>
+      <device_type>mobile</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1092</customer_id>
+    <customer_email>customer92@example.com</customer_email>
+    <customer_name>Customer 92</customer_name>
+    <subject>Bug: wrong total in cart #92</subject>
+    <description>Steps to reproduce: add two items, apply coupon. Expected total 90 but actual total shows 100. Defect in discount logic.</description>
+    <category>bug_report</category>
+    <priority>medium</priority>
+    <status>in_progress</status>
+    <assigned_to>agent.smith</assigned_to>
+    <tags>
+      <tag>web</tag>
+      <tag>mobile</tag>
+    </tags>
+    <metadata>
+      <source>api</source>
+      <browser>Safari</browser>
+      <device_type>mobile</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1093</customer_id>
+    <customer_email>customer93@example.com</customer_email>
+    <customer_name>Customer 93</customer_name>
+    <subject>Bug: avatar upload fails #93</subject>
+    <description>Steps to reproduce: open profile, upload PNG over 2MB. Expected a preview, actual: nothing happens. Regression since last release.</description>
+    <category>bug_report</category>
+    <priority>medium</priority>
+    <status>closed</status>
+    <tags>
+      <tag>billing</tag>
+      <tag>web</tag>
+    </tags>
+    <metadata>
+      <source>web_form</source>
+      <browser>Firefox</browser>
+      <device_type>tablet</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1094</customer_id>
+    <customer_email>customer94@example.com</customer_email>
+    <customer_name>Customer 94</customer_name>
+    <subject>General question about plans #94</subject>
+    <description>I would like to know more about the different plans your company offers for teams.</description>
+    <category>other</category>
+    <priority>low</priority>
+    <status>resolved</status>
+    <assigned_to>agent.jones</assigned_to>
+    <tags>
+      <tag>web</tag>
+      <tag>followup</tag>
+    </tags>
+    <metadata>
+      <source>chat</source>
+      <browser>Edge</browser>
+      <device_type>desktop</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1095</customer_id>
+    <customer_email>customer95@example.com</customer_email>
+    <customer_name>Customer 95</customer_name>
+    <subject>Production down - critical outage #95</subject>
+    <description>Our production system is down and this is critical. We see a 500 error on every API call, security team is alerted.</description>
+    <category>technical_issue</category>
+    <priority>urgent</priority>
+    <status>waiting_customer</status>
+    <tags>
+      <tag>followup</tag>
+      <tag>web</tag>
+    </tags>
+    <metadata>
+      <source>api</source>
+      <browser>Safari</browser>
+      <device_type>mobile</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1096</customer_id>
+    <customer_email>customer96@example.com</customer_email>
+    <customer_name>Customer 96</customer_name>
+    <subject>Important: blocking issue with sync #96</subject>
+    <description>This is an important and blocking error for our team, please fix asap. Sync fails with an exception.</description>
+    <category>technical_issue</category>
+    <priority>medium</priority>
+    <status>resolved</status>
+    <assigned_to>agent.jones</assigned_to>
+    <tags>
+      <tag>billing</tag>
+      <tag>mobile</tag>
+    </tags>
+    <metadata>
+      <source>api</source>
+      <browser>Edge</browser>
+      <device_type>mobile</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1097</customer_id>
+    <customer_email>customer97@example.com</customer_email>
+    <customer_name>Customer 97</customer_name>
+    <subject>Minor cosmetic typo on homepage #97</subject>
+    <description>There is a minor cosmetic typo in the footer of the homepage, nothing urgent at all.</description>
+    <category>other</category>
+    <priority>medium</priority>
+    <status>waiting_customer</status>
+    <tags>
+      <tag>vip</tag>
+      <tag>web</tag>
+    </tags>
+    <metadata>
+      <source>api</source>
+      <browser>Chrome</browser>
+      <device_type>tablet</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1098</customer_id>
+    <customer_email>customer98@example.com</customer_email>
+    <customer_name>Customer 98</customer_name>
+    <subject>Cannot log in to my account #98</subject>
+    <description>I can't access my account since the password reset. The 2FA code never arrives and I am locked out.</description>
+    <category>account_access</category>
+    <priority>high</priority>
+    <status>in_progress</status>
+    <tags>
+      <tag>login</tag>
+      <tag>followup</tag>
+    </tags>
+    <metadata>
+      <source>api</source>
+      <browser>Safari</browser>
+      <device_type>desktop</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1099</customer_id>
+    <customer_email>customer99@example.com</customer_email>
+    <customer_name>Customer 99</customer_name>
+    <subject>Password reset email not received #99</subject>
+    <description>I requested a password reset three times but no email arrived. Please help me sign in again.</description>
+    <category>account_access</category>
+    <priority>high</priority>
+    <status>waiting_customer</status>
+    <tags>
+      <tag>mobile</tag>
+      <tag>web</tag>
+    </tags>
+    <metadata>
+      <source>api</source>
+      <browser>Chrome</browser>
+      <device_type>tablet</device_type>
+    </metadata>
+  </ticket>
+</tickets>

@@ -1,0 +1,78 @@
+"""API endpoint tests (11)."""
+import uuid
+
+
+def test_create_ticket_returns_201(client, valid_payload):
+    r = client.post("/tickets", json=valid_payload)
+    assert r.status_code == 201
+    body = r.json()
+    uuid.UUID(body["id"])
+    assert body["status"] == "new" and body["priority"] == "medium" and body["category"] == "other"
+
+
+def test_create_ticket_invalid_returns_422(client, valid_payload):
+    valid_payload["customer_email"] = "bad"
+    assert client.post("/tickets", json=valid_payload).status_code == 422
+
+
+def test_create_ticket_auto_classify_flag(client, valid_payload):
+    r = client.post("/tickets", params={"auto_classify": True}, json=valid_payload)
+    assert r.status_code == 201
+    assert r.json()["category"] == "account_access"
+    assert r.json()["priority"] == "urgent"
+    assert r.json()["classification_confidence"] > 0
+
+
+def test_get_ticket(client, valid_payload):
+    tid = client.post("/tickets", json=valid_payload).json()["id"]
+    r = client.get(f"/tickets/{tid}")
+    assert r.status_code == 200 and r.json()["id"] == tid
+
+
+def test_get_missing_ticket_404(client):
+    assert client.get(f"/tickets/{uuid.uuid4()}").status_code == 404
+
+
+def test_list_tickets(client, valid_payload):
+    for _ in range(3):
+        client.post("/tickets", json=valid_payload)
+    r = client.get("/tickets")
+    assert r.status_code == 200 and len(r.json()) == 3
+
+
+def test_list_filters_and_search(client, valid_payload):
+    client.post("/tickets", json={**valid_payload, "category": "billing_question", "priority": "high"})
+    client.post("/tickets", json={**valid_payload, "status": "resolved", "subject": "Unique needle"})
+    assert len(client.get("/tickets", params={"category": "billing_question"}).json()) == 1
+    assert len(client.get("/tickets", params={"priority": "high"}).json()) == 1
+    assert len(client.get("/tickets", params={"status": "resolved"}).json()) == 1
+    assert len(client.get("/tickets", params={"q": "needle"}).json()) == 1
+    assert client.get("/tickets", params={"category": "nope"}).status_code == 422
+
+
+def test_update_ticket(client, valid_payload):
+    tid = client.post("/tickets", json=valid_payload).json()["id"]
+    r = client.put(f"/tickets/{tid}", json={"status": "in_progress", "assigned_to": "agent.smith"})
+    assert r.status_code == 200
+    assert r.json()["status"] == "in_progress" and r.json()["assigned_to"] == "agent.smith"
+    assert r.json()["subject"] == valid_payload["subject"]
+
+
+def test_update_resolved_sets_resolved_at(client, valid_payload):
+    tid = client.post("/tickets", json=valid_payload).json()["id"]
+    r = client.put(f"/tickets/{tid}", json={"status": "resolved", "metadata": {"browser": "Firefox"}})
+    assert r.json()["resolved_at"] is not None
+    assert r.json()["metadata"]["browser"] == "Firefox"
+    r = client.put(f"/tickets/{tid}", json={"status": "in_progress"})
+    assert r.json()["resolved_at"] is None
+
+
+def test_update_missing_ticket_404(client):
+    assert client.put(f"/tickets/{uuid.uuid4()}", json={"status": "closed"}).status_code == 404
+
+
+def test_delete_ticket(client, valid_payload):
+    tid = client.post("/tickets", json=valid_payload).json()["id"]
+    assert client.delete(f"/tickets/{tid}").status_code == 204
+    assert client.get(f"/tickets/{tid}").status_code == 404
+    assert client.delete(f"/tickets/{tid}").status_code == 404
