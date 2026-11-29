@@ -31,3 +31,24 @@ def test_unsupported_format_and_content_type_detection(client):
     assert detect_format("noext", "application/json") == "json"
     r = upload(client, "notes.txt", b"hello")
     assert r.status_code == 400 and "Unsupported" in r.json()["detail"]
+
+
+def _xml_ticket(extra):
+    return (
+        "<tickets><ticket><customer_id>C1</customer_id><customer_email>a@b.com</customer_email>"
+        "<customer_name>A</customer_name><subject>Hello</subject>"
+        f"<description>This is a valid description</description>{extra}</ticket></tickets>"
+    ).encode()
+
+
+def test_xml_text_tags_are_kept(client):
+    """<tags>vip,web</tags> used to be silently stored as an empty list."""
+    body = upload(client, "t.xml", _xml_ticket("<tags>vip,web</tags>")).json()
+    assert body["successful"] == 1
+    assert client.get("/tickets").json()[0]["tags"] == ["vip", "web"]
+
+
+def test_xml_text_metadata_is_reported(client):
+    body = upload(client, "t.xml", _xml_ticket("<metadata>email</metadata>")).json()
+    assert body["successful"] == 0 and body["failed"] == 1
+    assert body["errors"][0]["errors"][0].startswith("metadata")

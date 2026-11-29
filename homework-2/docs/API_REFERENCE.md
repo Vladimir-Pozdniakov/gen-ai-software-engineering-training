@@ -10,12 +10,12 @@ Base URL: `http://localhost:8000`. Interactive OpenAPI docs: `/docs`. All bodies
 | `customer_id`, `customer_name` | string | required, not blank |
 | `customer_email` | email | required, valid format |
 | `subject` | string | 1–200 chars |
-| `description` | string | 10–2000 chars |
+| `description` | string | 10–2000 chars; the minimum ignores leading and trailing whitespace |
 | `category` | enum | `account_access`, `technical_issue`, `billing_question`, `feature_request`, `bug_report`, `other` (default `other`) |
 | `priority` | enum | `urgent`, `high`, `medium`, `low` (default `medium`) |
 | `status` | enum | `new`, `in_progress`, `waiting_customer`, `resolved`, `closed` (default `new`) |
 | `created_at`, `updated_at` | datetime (UTC) | server-managed |
-| `resolved_at` | datetime \| null | set when status becomes `resolved`/`closed`, cleared otherwise |
+| `resolved_at` | datetime \| null | set when a ticket is created, imported or updated with status `resolved`/`closed` (import records the import time), cleared otherwise |
 | `assigned_to` | string \| null | |
 | `tags` | string[] | |
 | `metadata` | object | `source` (`web_form`,`email`,`api`,`chat`,`phone`), `browser`, `device_type` (`desktop`,`mobile`,`tablet`) |
@@ -45,9 +45,9 @@ curl -F file=@demo/sample-data/sample_tickets.csv 'localhost:8000/tickets/import
 {"format":"csv","total":3,"successful":2,"failed":1,
  "errors":[{"record":2,"errors":["customer_email: value is not a valid email address: ..."]}]}
 ```
-Errors: `400` for unparseable files (invalid JSON/XML, empty CSV, unsupported type). Invalid *records* (including a non-object `metadata`) never fail the request; they are reported in `errors` (1-based `record`).
+Errors: `400` for unparseable files (invalid CSV/JSON/XML, empty CSV, unsupported type or encoding). Invalid *records* (including a non-object `metadata`) never fail the request; they are reported in `errors` (1-based `record`).
 
-Formats: CSV has one ticket per row (`tags` comma-separated; `source`,`browser`,`device_type` as columns). JSON is an array or `{"tickets":[...]}`. XML is `<tickets><ticket>…</ticket></tickets>` with nested `<tags><tag/></tags>` and `<metadata>`.
+Formats: CSV has one ticket per row (a row with more cells than the header is reported as failed, so quote values containing commas; `tags` comma-separated; `source`,`browser`,`device_type` as columns). JSON is an array or `{"tickets":[...]}`. XML is `<tickets><ticket>…</ticket></tickets>` with nested `<tags><tag/></tags>` (or comma-separated text) and `<metadata>` with child elements.
 
 ### GET /tickets — list (200)
 Query filters: `category`, `priority`, `status`, `assigned_to`, `q` (substring of subject/description). Newest first. Invalid enum → `422`.

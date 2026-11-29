@@ -13,7 +13,7 @@ A customer-support ticket manager: a **FastAPI** REST API that imports tickets f
 - Bulk import from **CSV / JSON / XML** with a per-record error report (total / successful / failed)
 - Keyword-based **auto-classification** (category, priority, confidence 0–1, reasoning, keywords found): on demand, on creation (`?auto_classify=true`) or on import; manual override via `PUT`; every decision is logged
 - Vue front-end: filters, create/edit forms with client-side validation, detail view with classification, bulk import, toasts, responsive layout
-- **75 backend tests, 99% coverage**; 7 front-end unit tests
+- **99 backend tests, 99% coverage**; 19 front-end tests
 
 ## Architecture
 
@@ -55,7 +55,7 @@ homework-2/
     ├── backend/
     │   ├── app/          main.py models.py importers.py classifier.py store.py
     │   ├── scripts/      generate_samples.py (deterministic sample + invalid data)
-    │   └── tests/        8 test files + fixtures/ (samples and invalid files)
+    │   └── tests/        10 test files + fixtures/ (samples and invalid files)
     └── frontend/         Vite + Vue 3 (src/views, src/api, src/stores)
 ```
 
@@ -75,7 +75,7 @@ Persistent memory uses **claude-mem**, installed in the author's own Claude Code
 
   Note: all documentation files were written by the same implementer model, so they were not split across different models per document type.
 - **Prompt**: plan first and approve, then implement in order: model → CRUD → import → classifier → samples → tests → UI → docs; verify by running tests and the real UI.
-- **Verified**: all tests run locally (75 passed, 99% coverage); UI screenshots were taken from the running app against real imported data.
+- **Verified**: all tests run locally (99 passed, 99% coverage); UI screenshots were taken from the running app against real imported data.
 
 ## Known limitations
 

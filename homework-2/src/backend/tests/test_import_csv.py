@@ -34,11 +34,15 @@ def test_csv_non_utf8_rejected():
         parse_csv(b"\xff\xfe\x00bad")
 
 
-def test_csv_extra_cells_ignored_and_partial_success(client):
+def test_csv_extra_cells_reported_and_partial_success(client):
+    """An unquoted comma used to cut off the text while the row counted as successful."""
     content = (
         b"customer_id,customer_email,customer_name,subject,description\n"
-        b"C1,a@b.com,A,Hello,This is a valid description,EXTRA\n"
-        b"C2,bad,B,Hello,This is a valid description\n"
+        b"C1,a@b.com,A,Hello,The app crashes, then loses data\n"
+        b"C2,a@b.com,B,Hello,This is a valid description\n"
     )
     body = upload(client, "mixed.csv", content).json()
     assert body["successful"] == 1 and body["failed"] == 1
+    assert body["errors"][0]["record"] == 1
+    assert "more cells than" in body["errors"][0]["errors"][0]
+    assert [t["customer_id"] for t in client.get("/tickets").json()] == ["C2"]

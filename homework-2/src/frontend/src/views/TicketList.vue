@@ -10,14 +10,19 @@ const tickets = ref([])
 const loading = ref(false)
 const filters = reactive({ category: '', priority: '', status: '', q: '' })
 
+// Responses can arrive out of order, so only the latest request may update the view.
+let latestRequest = 0
+
 async function load() {
+  const request = ++latestRequest
   loading.value = true
   try {
-    tickets.value = await api.list(filters)
+    const result = await api.list(filters)
+    if (request === latestRequest) tickets.value = result
   } catch (e) {
-    toast.error(`Could not load tickets: ${e.message}`)
+    if (request === latestRequest) toast.error(`Could not load tickets: ${e.message}`)
   } finally {
-    loading.value = false
+    if (request === latestRequest) loading.value = false
   }
 }
 

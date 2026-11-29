@@ -11,6 +11,13 @@ describe('validateTicket', () => {
   it('accepts a valid ticket', () => expect(validateTicket(ok)).toEqual({}))
   it('flags bad email', () => expect(validateTicket({ ...ok, customer_email: 'x' }).customer_email).toBeTruthy())
   it('flags short description', () => expect(validateTicket({ ...ok, description: 'short' }).description).toBeTruthy())
+  // Same cases as the backend's test_ticket_model.py: keep the two rules in step.
+  it('counts description length without surrounding whitespace', () => {
+    for (const description of [' '.repeat(10), '\n\t '.repeat(5), 'help      ', '   too short   ']) {
+      expect(validateTicket({ ...ok, description }).description).toBeTruthy()
+    }
+    expect(validateTicket({ ...ok, description: '  0123456789  ' })).toEqual({})
+  })
   it('flags long subject', () => expect(validateTicket({ ...ok, subject: 'x'.repeat(201) }).subject).toBeTruthy())
   it('flags missing required fields', () => {
     const e = validateTicket({})

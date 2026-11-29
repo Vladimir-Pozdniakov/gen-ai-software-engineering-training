@@ -38,9 +38,17 @@ def _apply_classification(ticket: Ticket) -> Classification:
     return result
 
 
+def _sync_resolved_at(ticket: Ticket) -> None:
+    if ticket.status in (Status.resolved, Status.closed):
+        ticket.resolved_at = ticket.resolved_at or datetime.now(timezone.utc)
+    else:
+        ticket.resolved_at = None
+
+
 @app.post("/tickets", response_model=Ticket, status_code=201)
 def create_ticket(payload: TicketCreate, auto_classify: bool = False) -> Ticket:
     ticket = Ticket(**payload.model_dump())
+    _sync_resolved_at(ticket)
     if auto_classify:
         _apply_classification(ticket)
     return store.add(ticket)
@@ -58,9 +66,10 @@ async def import_tickets(file: UploadFile = File(...), auto_classify: bool = Fal
     for index, rec in enumerate(records, start=1):
         try:
             if "__invalid__" in rec:
-                raise ValueError("record must be an object")
+                raise ValueError(rec["__invalid__"])
             data = TicketCreate(**rec)
             ticket = Ticket(**data.model_dump())
+            _sync_resolved_at(ticket)
             if auto_classify:
                 _apply_classification(ticket)
             store.add(ticket)
@@ -118,14 +127,12 @@ def update_ticket(ticket_id: str, payload: TicketUpdate) -> Ticket:
     ticket = _get_or_404(ticket_id)
     changes = payload.model_dump(exclude_unset=True)
     for key, value in changes.items():
-        if key == "metadata" and value is not None:
-            value = payload.metadata
+        if key == "metadata":
+            # Merge: metadata fields that were not sent keep their current values.
+            value = ticket.metadata.model_copy(update=payload.metadata.model_dump(exclude_unset=True))
         setattr(ticket, key, value)
     if "status" in changes:
-        if ticket.status in (Status.resolved, Status.closed):
-            ticket.resolved_at = ticket.resolved_at or datetime.now(timezone.utc)
-        else:
-            ticket.resolved_at = None
+        _sync_resolved_at(ticket)
     ticket.updated_at = datetime.now(timezone.utc)
     return ticket
 

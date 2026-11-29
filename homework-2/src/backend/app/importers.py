@@ -41,36 +41,46 @@ def parse_csv(content: bytes) -> List[Dict[str, Any]]:
         text = content.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
         raise ImportFormatError(f"CSV is not valid UTF-8: {exc}") from exc
-    reader = csv.DictReader(io.StringIO(text))
-    if not reader.fieldnames:
-        raise ImportFormatError("CSV file is empty or has no header row")
-    rows = []
-    for row in reader:
-        if None in row:  # more cells than headers
-            row = {k: v for k, v in row.items() if k is not None}
-        rows.append(_normalize_flat({k: (v if v is not None else "") for k, v in row.items()}))
+    try:
+        reader = csv.DictReader(io.StringIO(text))
+        if not reader.fieldnames:
+            raise ImportFormatError("CSV file is empty or has no header row")
+        rows = []
+        for row in reader:
+            if None in row:  # more cells than headers: values are truncated or shifted
+                rows.append({"__invalid__": "row has more cells than the header; quote values that contain commas"})
+                continue
+            rows.append(_normalize_flat({k: (v if v is not None else "") for k, v in row.items()}))
+    except csv.Error as exc:
+        raise ImportFormatError(f"Invalid CSV: {exc}") from exc
     return rows
 
 
 def parse_json(content: bytes) -> List[Dict[str, Any]]:
     try:
         data = json.loads(content.decode("utf-8-sig"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+    except (ValueError, RecursionError) as exc:  # bad syntax/encoding, huge number, deep nesting
         raise ImportFormatError(f"Invalid JSON: {exc}") from exc
     if isinstance(data, dict):
         data = data.get("tickets", [data] if "subject" in data else None)
     if not isinstance(data, list):
         raise ImportFormatError("JSON must be an array of tickets or an object with a 'tickets' array")
-    return [_normalize_flat(r) if isinstance(r, dict) else {"__invalid__": r} for r in data]
+    return [_normalize_flat(r) if isinstance(r, dict) else {"__invalid__": "record must be an object"} for r in data]
 
 
 def _xml_record(el: ET.Element) -> Dict[str, Any]:
     rec: Dict[str, Any] = {}
     for child in el:
         if child.tag == "tags":
-            rec["tags"] = [t.text.strip() for t in child if t.text and t.text.strip()]
+            if len(child):
+                rec["tags"] = [t.text.strip() for t in child if t.text and t.text.strip()]
+            else:  # plain text, e.g. <tags>vip,web</tags>: split like a CSV cell
+                rec["tags"] = (child.text or "").strip()
         elif child.tag == "metadata":
-            rec["metadata"] = {m.tag: (m.text or "").strip() for m in child if (m.text or "").strip()}
+            if len(child):
+                rec["metadata"] = {m.tag: (m.text or "").strip() for m in child if (m.text or "").strip()}
+            else:  # plain text is kept so validation reports it
+                rec["metadata"] = (child.text or "").strip()
         else:
             rec[child.tag] = (child.text or "").strip()
     return _normalize_flat(rec)
@@ -79,7 +89,7 @@ def _xml_record(el: ET.Element) -> Dict[str, Any]:
 def parse_xml(content: bytes) -> List[Dict[str, Any]]:
     try:
         root = ET.fromstring(content)
-    except ET.ParseError as exc:
+    except (ET.ParseError, LookupError, ValueError) as exc:  # LookupError/ValueError: bad encoding
         raise ImportFormatError(f"Invalid XML: {exc}") from exc
     elements = [root] if root.tag == "ticket" else list(root)
     return [_xml_record(e) for e in elements if e.tag == "ticket"]

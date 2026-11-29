@@ -20,12 +20,22 @@ export function formatDetail(detail) {
   return 'Unexpected error'
 }
 
+const UNREACHABLE = 'Cannot reach the API. Is the backend running?'
+// Sent by a proxy (such as the Vite dev server) when the backend behind it is down.
+const GATEWAY_ERRORS = [502, 503, 504]
+
+function errorMessage(res, body) {
+  if (body?.detail) return formatDetail(body.detail)
+  if (GATEWAY_ERRORS.includes(res.status)) return UNREACHABLE
+  return res.statusText || `Request failed (HTTP ${res.status})`
+}
+
 async function request(path, options = {}) {
   let res
   try {
     res = await fetch(BASE + path, options)
   } catch {
-    throw new ApiError('Cannot reach the API. Is the backend running?', 0)
+    throw new ApiError(UNREACHABLE, 0)
   }
   if (res.status === 204) return null
   let body = null
@@ -34,7 +44,7 @@ async function request(path, options = {}) {
   } catch {
     /* non-JSON body */
   }
-  if (!res.ok) throw new ApiError(formatDetail(body?.detail) || res.statusText, res.status, body)
+  if (!res.ok) throw new ApiError(errorMessage(res, body), res.status, body)
   return body
 }
 

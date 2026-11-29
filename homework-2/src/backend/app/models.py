@@ -7,6 +7,16 @@ from uuid import uuid4
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
+DESCRIPTION_MIN = 10
+
+
+def _check_description(value: str) -> str:
+    """Surrounding whitespace does not count towards the minimum (mirrored in validation.js)."""
+    if len(value.strip()) < DESCRIPTION_MIN:
+        raise ValueError(f"must be at least {DESCRIPTION_MIN} characters, not counting surrounding spaces")
+    return value
+
+
 class Category(str, Enum):
     account_access = "account_access"
     technical_issue = "technical_issue"
@@ -56,13 +66,18 @@ class TicketBase(BaseModel):
     customer_email: EmailStr
     customer_name: str = Field(min_length=1)
     subject: str = Field(min_length=1, max_length=200)
-    description: str = Field(min_length=10, max_length=2000)
+    description: str = Field(min_length=DESCRIPTION_MIN, max_length=2000)
     category: Category = Category.other
     priority: Priority = Priority.medium
     status: Status = Status.new
     assigned_to: Optional[str] = None
     tags: List[str] = Field(default_factory=list)
     metadata: Metadata = Field(default_factory=Metadata)
+
+    @field_validator("description")
+    @classmethod
+    def description_has_content(cls, v: str) -> str:
+        return _check_description(v)
 
     @field_validator("customer_id", "customer_name", "subject")
     @classmethod
@@ -88,7 +103,7 @@ class TicketUpdate(BaseModel):
     customer_email: Optional[EmailStr] = None
     customer_name: Optional[str] = Field(default=None, min_length=1)
     subject: Optional[str] = Field(default=None, min_length=1, max_length=200)
-    description: Optional[str] = Field(default=None, min_length=10, max_length=2000)
+    description: Optional[str] = Field(default=None, min_length=DESCRIPTION_MIN, max_length=2000)
     category: Optional[Category] = None
     priority: Optional[Priority] = None
     status: Optional[Status] = None
@@ -106,6 +121,11 @@ class TicketUpdate(BaseModel):
         if v is None:
             raise ValueError("must not be null")
         return v
+
+    @field_validator("description")
+    @classmethod
+    def description_has_content(cls, v: Optional[str]) -> Optional[str]:
+        return v if v is None else _check_description(v)
 
     @field_validator("customer_id", "customer_name", "subject")
     @classmethod

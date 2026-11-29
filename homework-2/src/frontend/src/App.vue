@@ -12,7 +12,10 @@ const toast = useToast()
       <router-link to="/import">Import</router-link>
     </nav>
   </header>
-  <main class="container"><router-view /></main>
+  <main class="container">
+    <!-- Keyed by path so routes sharing a view never reuse another ticket's state. -->
+    <router-view v-slot="{ Component, route }"><component :is="Component" :key="route.path" /></router-view>
+  </main>
   <div class="toasts" aria-live="polite">
     <div v-for="t in toast.items" :key="t.id" :class="['toast', t.type]" role="status">
       <span>{{ t.message }}</span>

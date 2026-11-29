@@ -1,5 +1,10 @@
 """API endpoint tests (11)."""
+import json
 import uuid
+
+import pytest
+
+from tests.conftest import upload
 
 
 def test_create_ticket_returns_201(client, valid_payload):
@@ -101,3 +106,27 @@ def test_update_rejects_blank_strings(client, valid_payload):
     for field in ("subject", "customer_id", "customer_name"):
         assert client.put(f"/tickets/{tid}", json={field: "   "}).status_code == 422, field
     assert client.get(f"/tickets/{tid}").json()["subject"] == valid_payload["subject"]
+
+
+def test_update_metadata_keeps_unsent_fields(client, valid_payload):
+    """PUT {"metadata": {"browser": ...}} used to null source and device_type."""
+    tid = client.post("/tickets", json=valid_payload).json()["id"]
+    r = client.put(f"/tickets/{tid}", json={"metadata": {"browser": "Firefox"}})
+    assert r.json()["metadata"] == {"source": "web_form", "browser": "Firefox", "device_type": "desktop"}
+    r = client.put(f"/tickets/{tid}", json={"metadata": {"browser": None}})
+    assert r.json()["metadata"] == {"source": "web_form", "browser": None, "device_type": "desktop"}
+
+
+@pytest.mark.parametrize("status", ["resolved", "closed"])
+def test_create_and_import_set_resolved_at(client, valid_payload, status):
+    created = client.post("/tickets", json={**valid_payload, "status": status}).json()
+    assert created["resolved_at"] is not None
+    upload(client, "t.json", json.dumps([{**valid_payload, "status": status}]).encode())
+    assert all(t["resolved_at"] for t in client.get("/tickets").json())
+    # A later edit must not move the resolution time.
+    r = client.put(f"/tickets/{created['id']}", json={"status": status, "subject": "Typo fixed"})
+    assert r.json()["resolved_at"] == created["resolved_at"]
+
+
+def test_open_ticket_has_no_resolved_at(client, valid_payload):
+    assert client.post("/tickets", json=valid_payload).json()["resolved_at"] is None

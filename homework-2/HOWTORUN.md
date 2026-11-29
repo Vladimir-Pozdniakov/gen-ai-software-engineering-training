@@ -1,6 +1,6 @@
 # How to run
 
-Prerequisites: Python 3.11+ and Node 20+. Everything installs **inside `homework-2/`** (gitignored: `.venv/`, `node_modules/`, `dist/`).
+Prerequisites: Python 3.11+ and Node 22.13+ (or 24, or 26+). Everything installs **inside `homework-2/`** (gitignored: `.venv/`, `node_modules/`, `dist/`).
 
 ## 1. Backend
 
@@ -34,7 +34,7 @@ FastAPI serves the built UI at <http://localhost:8000/>.
 
 ## 4. One-command demo
 
-`bash homework-2/demo/run_demo.sh` creates the venv, builds the UI, starts the server and imports the sample data.
+`bash homework-2/demo/run_demo.sh` creates the venv, builds the UI, starts the server and imports the sample data. It needs port 8000 to be free; set `DEMO_PORT` to use another port.
 
 ## 5. Tests
 

@@ -1,8 +1,11 @@
 """Data validation tests (9)."""
+import json
+
 import pytest
 from pydantic import ValidationError
 
 from app.models import Ticket, TicketCreate
+from tests.conftest import upload
 
 
 def make(**over):
@@ -63,3 +66,20 @@ def test_ids_are_unique_uuids():
     a = Ticket(**make())
     b = Ticket(**make())
     assert a.id != b.id and len(a.id) == 36
+
+
+# Regression: the API counted surrounding spaces, so it accepted descriptions the UI rejects.
+@pytest.mark.parametrize("description", [" " * 10, "\n\t " * 5, "help      ", "   too short   "])
+def test_padded_or_blank_description_rejected(client, valid_payload, description):
+    assert client.post("/tickets", json={**valid_payload, "description": description}).status_code == 422
+
+    tid = client.post("/tickets", json=valid_payload).json()["id"]
+    assert client.put(f"/tickets/{tid}", json={"description": description}).status_code == 422
+    assert client.get(f"/tickets/{tid}").json()["description"] == valid_payload["description"]
+
+    body = upload(client, "t.json", json.dumps([{**valid_payload, "description": description}]).encode()).json()
+    assert body["successful"] == 0 and body["errors"][0]["errors"][0].startswith("description")
+
+
+def test_description_with_ten_characters_after_trimming_kept_as_sent():
+    assert TicketCreate(**make(description="  0123456789  ")).description == "  0123456789  "

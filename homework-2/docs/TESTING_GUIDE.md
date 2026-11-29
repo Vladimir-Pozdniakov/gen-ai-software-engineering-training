@@ -7,7 +7,7 @@ flowchart TB
   P["Performance (5)"] --- I["Integration / E2E (5)"] --- U["API + unit: model, CSV, JSON, XML, classification (~50)"]
 ```
 
-Backend: **75 tests, 99% coverage** (`app/` 332 statements, 3 missed). Front-end: 7 Vitest tests (validation and API error formatting).
+Backend: **99 tests, 99% coverage** (`app/` 352 statements, 2 missed). Front-end: 19 Vitest tests (validation, API errors, route changes, overlapping list requests).
 
 ## How to run
 
@@ -21,6 +21,8 @@ cd ../frontend && npm test
 
 | File | Focus |
 |---|---|
+| `test_import_errors.py` | unparseable CSV/JSON/XML files return 400, not 500 |
+| `test_demo_script.py` | demo script: slow start, server crash, busy port, failed import |
 | `test_ticket_api.py` | CRUD, filters, status codes, resolved_at |
 | `test_ticket_model.py` | validation rules (email, lengths, enums) |
 | `test_import_csv/json/xml.py` | parsing, per-record errors, malformed files |
