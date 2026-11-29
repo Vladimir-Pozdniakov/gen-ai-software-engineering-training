@@ -1,7 +1,7 @@
 # 🎧 Homework 2: Intelligent Customer Support System
 
 > **Author**: Volodymyr Pozdniakov
-> **AI tools used**: Claude Code (Claude Sonnet 5.5) for planning, implementation, tests, docs and screenshots; claude-mem for persistent memory (see [Memory plugin](#memory-plugin))
+> **AI tools used**: Claude Code with two models: Claude Opus 5.5 as orchestrator and Claude Sonnet 5.5 (medium effort) as implementer; claude-mem for persistent memory (see [Memory plugin](#memory-plugin))
 
 A customer-support ticket manager: a **FastAPI** REST API that imports tickets from CSV/JSON/XML, validates them, auto-classifies category and priority, plus a **Vue 3 + Vite** web UI for agents.
 
@@ -65,10 +65,17 @@ Persistent memory uses **claude-mem**, installed in the author's own Claude Code
 
 ## How AI was used (Context-Model-Prompt)
 
-- **Context**: the assignment (`TASKS.md`), the data model, rules and constraints (everything inside `homework-2/`, venv/node_modules gitignored) were supplied up front and stored in memory.
-- **Model**: Claude Sonnet 5.5 via Claude Code for all code, tests and docs in this branch.
+- **Context**: the assignment (`TASKS.md`), the data model, rules and constraints (everything inside `homework-2/`, venv/node_modules gitignored) were supplied up front.
+- **Model**: two roles, as the author ran them:
+
+  | Model | Role | Work |
+  |---|---|---|
+  | Claude Opus 5.5 | Orchestrator | planning, coordinating and directing the work |
+  | Claude Sonnet 5.5 (medium effort) | Implementer | wrote the backend, front-end, tests, sample data, screenshots and all documentation (README, HOWTORUN, API_REFERENCE, ARCHITECTURE, TESTING_GUIDE, memory-setup) |
+
+  Note: all documentation files were written by the same implementer model, so they were not split across different models per document type.
 - **Prompt**: plan first and approve, then implement in order: model → CRUD → import → classifier → samples → tests → UI → docs; verify by running tests and the real UI.
-- **Verified**: all tests run locally (66 passed, 99% coverage); UI screenshots were taken from the running app against real imported data.
+- **Verified**: all tests run locally (75 passed, 99% coverage); UI screenshots were taken from the running app against real imported data.
 
 ## Known limitations
 
