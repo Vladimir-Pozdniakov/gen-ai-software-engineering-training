@@ -19,6 +19,10 @@
 5. Run/test commands (see HOWTORUN.md) and import design decisions (partial success, normalized records)
 6. Pitfall: tests package imports use `from tests.conftest import upload`
 
+## Viewing the stored entries
+
+On the author's machine the claude-mem web viewer runs at <http://localhost:37701/> (the port can differ per install; other documentation mentions 37777). Open it to browse and search the observations and take the `memory_entries.png` screenshot.
+
 ## Verify recall in a new session
 
 Start a fresh Claude Code session in this repo and ask, for example, "What stack and constraints are we using for homework 2?". The agent should answer from memory search without re-pasting the context.
