@@ -78,3 +78,22 @@ def test_import_with_auto_classify_flag(client, fixture_bytes):
     from tests.conftest import upload
     upload(client, "s.json", fixture_bytes("sample_tickets.json"), auto_classify=True)
     assert all(t["classification_confidence"] is not None for t in client.get("/tickets").json())
+
+
+# --- Regression tests for bug found in review (substring matches) ---
+
+def test_keywords_match_whole_words_only():
+    """'debug' must not count as 'bug'; '1500 dollars' must not match '500'."""
+    r = classify("Debugging help", "Please help me debug my script, it is a nice day")
+    assert "bug" not in r.keywords_found and r.category.value != "bug_report"
+    r = classify("Pricing", "The plan costs 1500 dollars per year for our team")
+    assert "500" not in r.keywords_found and r.category.value != "technical_issue"
+    # Also: 'terrorist' must not match 'error', 'reset' must not match 'preset'
+    assert classify("x", "terrorist preset spreadsheet").category.value == "other"
+
+
+def test_whole_word_matching_still_finds_real_keywords_and_plurals():
+    assert classify("Server", "We get a 500 error on the server").category.value == "technical_issue"
+    assert "bug" in classify("x", "Found a bug in checkout").keywords_found
+    assert "bug" in classify("x", "Found several bugs.").keywords_found
+    assert "error" in classify("x", "Errors everywhere!").keywords_found

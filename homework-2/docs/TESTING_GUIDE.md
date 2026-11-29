@@ -7,7 +7,7 @@ flowchart TB
   P["Performance (5)"] --- I["Integration / E2E (5)"] --- U["API + unit: model, CSV, JSON, XML, classification (~50)"]
 ```
 
-Backend: **66 tests, 99% coverage** (`app/` 312 statements, 2 missed). Front-end: 7 Vitest tests (validation and API error formatting).
+Backend: **75 tests, 99% coverage** (`app/` 332 statements, 3 missed). Front-end: 7 Vitest tests (validation and API error formatting).
 
 ## How to run
 
