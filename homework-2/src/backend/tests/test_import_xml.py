@@ -52,3 +52,20 @@ def test_xml_text_metadata_is_reported(client):
     body = upload(client, "t.xml", _xml_ticket("<metadata>email</metadata>")).json()
     assert body["successful"] == 0 and body["failed"] == 1
     assert body["errors"][0]["errors"][0].startswith("metadata")
+
+
+def test_xml_wrong_root_element_400(client):
+    """A file with other element names used to return 200 with total 0."""
+    r = upload(client, "t.xml", b"<records><record><subject>x</subject></record></records>")
+    assert r.status_code == 400
+    assert "<tickets>" in r.json()["detail"] and "<records>" in r.json()["detail"]
+
+
+def test_xml_unknown_child_reported_as_failed_record(client):
+    body = upload(client, "t.xml", b"<tickets><tikcet/></tickets>").json()
+    assert body["total"] == 1 and body["failed"] == 1
+    assert "<tikcet>" in body["errors"][0]["errors"][0]
+
+
+def test_xml_empty_tickets_list_is_valid(client):
+    assert upload(client, "t.xml", b"<tickets/>").json()["total"] == 0

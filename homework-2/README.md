@@ -13,7 +13,7 @@ A customer-support ticket manager: a **FastAPI** REST API that imports tickets f
 - Bulk import from **CSV / JSON / XML** with a per-record error report (total / successful / failed)
 - Keyword-based **auto-classification** (category, priority, confidence 0–1, reasoning, keywords found): on demand, on creation (`?auto_classify=true`) or on import; manual override via `PUT`; every decision is logged
 - Vue front-end: filters, create/edit forms with client-side validation, detail view with classification, bulk import, toasts, responsive layout
-- **99 backend tests, 99% coverage**; 19 front-end tests
+- **104 backend tests, 99% coverage**; 19 front-end tests
 
 ## Architecture
 
@@ -73,9 +73,27 @@ Persistent memory uses **claude-mem**, installed in the author's own Claude Code
   | Claude Opus 5.5 | Orchestrator | planning, coordinating and directing the work |
   | Claude Sonnet 5.5 (medium effort) | Implementer | wrote the backend, front-end, tests, sample data, screenshots and all documentation (README, HOWTORUN, API_REFERENCE, ARCHITECTURE, TESTING_GUIDE, memory-setup) |
 
+  ![Opus 5.5 orchestrating in the project chat while Sonnet 5.5 works in a thread](docs/screenshots/multy-model-agents.png)
+
+  The screenshot shows this setup during a later follow-up task (reviewing and fixing `CLAUDE.md`).
+
   Note: all documentation files were written by the same implementer model, so they were not split across different models per document type.
 - **Prompt**: plan first and approve, then implement in order: model → CRUD → import → classifier → samples → tests → UI → docs; verify by running tests and the real UI.
-- **Verified**: all tests run locally (99 passed, 99% coverage); UI screenshots were taken from the running app against real imported data.
+- **Verified**: all tests run locally (104 passed, 99% coverage); UI screenshots were taken from the running app against real imported data.
+
+## Screenshots
+
+| Screen | File |
+|---|---|
+| Ticket list | [ui.png](docs/screenshots/ui.png) |
+| Ticket detail with classification | [ui_detail.png](docs/screenshots/ui_detail.png) |
+| Filtering | [ui_filtered.png](docs/screenshots/ui_filtered.png) |
+| Form validation | [ui_validation.png](docs/screenshots/ui_validation.png) |
+| Import errors | [ui_import_errors.png](docs/screenshots/ui_import_errors.png) |
+| Mobile layout | [ui_mobile.png](docs/screenshots/ui_mobile.png) |
+| Test coverage | [test_coverage.png](docs/screenshots/test_coverage.png) |
+| Two-model AI workflow | [multy-model-agents.png](docs/screenshots/multy-model-agents.png) |
+| Memory recall in a new session | [memory_recall_new_session.png](docs/screenshots/memory_recall_new_session.png) |
 
 ## Known limitations
 

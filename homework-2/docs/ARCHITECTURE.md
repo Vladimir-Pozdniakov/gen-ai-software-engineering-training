@@ -26,7 +26,7 @@ flowchart TB
 - **main.py**: HTTP layer. Maps domain errors to status codes, applies auto-classification, serves the built UI as static files when `frontend/dist` exists, enables CORS.
 - **models.py**: single source of truth for the ticket schema (enums, length limits, email format). Both API requests and imported records go through the same validation.
 - **importers.py**: format-specific parsers that normalize to one record shape (flat CSV columns and nested JSON/XML metadata both end up as `metadata`). Parse failures raise `ImportFormatError` (→ 400); record failures are collected per record.
-- **classifier.py**: pure function `classify(subject, description)`. Category = most keyword hits; priority = first matching rule in urgent > high > low order, else medium; confidence grows with number of hits.
+- **classifier.py**: pure function `classify(subject, description)`. Category = most keyword hits; priority = first matching rule in urgent > high > low order, else medium; confidence grows with number of hits. Decisions and manual overrides are logged with the ticket id.
 - **store.py**: in-memory dict guarded by an `RLock`, so concurrent requests (FastAPI runs sync handlers in a thread pool) are safe.
 - **Front-end**: views (list, form, detail, import), `api/client.js` (fetch wrapper that turns FastAPI errors into readable messages), `validation.js` (mirrors backend rules), Pinia toast store.
 

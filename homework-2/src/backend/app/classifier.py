@@ -50,7 +50,7 @@ def _find(text: str, words: List[str]) -> List[str]:
     return [w for w in words if _pattern(w).search(text)]
 
 
-def classify(subject: str, description: str) -> Classification:
+def classify(subject: str, description: str, ticket_id: str = "-") -> Classification:
     text = f"{subject} {description}".lower().replace("’", "'")
 
     best_cat, best_hits = Category.other, []
@@ -86,7 +86,7 @@ def classify(subject: str, description: str) -> Classification:
         keywords_found=keywords,
     )
     logger.info(
-        "classified category=%s priority=%s confidence=%s keywords=%s",
-        result.category.value, result.priority.value, result.confidence, keywords,
+        "classified ticket=%s category=%s priority=%s confidence=%s keywords=%s",
+        ticket_id, result.category.value, result.priority.value, result.confidence, keywords,
     )
     return result

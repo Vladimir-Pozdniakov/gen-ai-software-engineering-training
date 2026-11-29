@@ -71,7 +71,7 @@ def test_decisions_are_logged(client, valid_payload, caplog):
     tid = client.post("/tickets", json=valid_payload).json()["id"]
     with caplog.at_level(logging.INFO, logger="classification"):
         client.post(f"/tickets/{tid}/auto-classify")
-    assert any("classified category=" in m for m in caplog.messages)
+    assert any("category=account_access" in m for m in caplog.messages)
 
 
 def test_import_with_auto_classify_flag(client, fixture_bytes):
@@ -97,3 +97,26 @@ def test_whole_word_matching_still_finds_real_keywords_and_plurals():
     assert "bug" in classify("x", "Found a bug in checkout").keywords_found
     assert "bug" in classify("x", "Found several bugs.").keywords_found
     assert "error" in classify("x", "Errors everywhere!").keywords_found
+
+
+def _messages(caplog):
+    return [r.getMessage() for r in caplog.records if r.name == "classification"]
+
+
+def test_decision_log_names_the_ticket(client, valid_payload, caplog):
+    with caplog.at_level(logging.INFO, logger="classification"):
+        created = client.post("/tickets", params={"auto_classify": True}, json=valid_payload).json()
+        plain = client.post("/tickets", json=valid_payload).json()
+        client.post(f"/tickets/{plain['id']}/auto-classify")
+    for tid in (created["id"], plain["id"]):
+        assert any(m.startswith(f"classified ticket={tid} ") for m in _messages(caplog))
+
+
+def test_manual_override_is_logged_only_when_a_value_changes(client, valid_payload, caplog):
+    tid = client.post("/tickets", json=valid_payload).json()["id"]
+    with caplog.at_level(logging.INFO, logger="classification"):
+        # The edit form resends unchanged values, which is not an override.
+        client.put(f"/tickets/{tid}", json={"category": "other", "priority": "medium", "subject": "New"})
+        assert _messages(caplog) == []
+        client.put(f"/tickets/{tid}", json={"category": "billing_question", "priority": "medium"})
+    assert _messages(caplog) == [f"manual override ticket={tid} category: other -> billing_question"]

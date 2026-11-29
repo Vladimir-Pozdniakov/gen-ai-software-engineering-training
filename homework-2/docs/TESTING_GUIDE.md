@@ -4,10 +4,14 @@
 
 ```mermaid
 flowchart TB
-  P["Performance (5)"] --- I["Integration / E2E (5)"] --- U["API + unit: model, CSV, JSON, XML, classification (~50)"]
+  P["Performance (5) and demo script (4)"]
+  I["Integration / E2E (5)"]
+  A["API (18)"]
+  U["Unit and parsing: model, CSV, JSON, XML, import errors, classification (72)"]
+  P --- I --- A --- U
 ```
 
-Backend: **99 tests, 99% coverage** (`app/` 352 statements, 2 missed). Front-end: 19 Vitest tests (validation, API errors, route changes, overlapping list requests).
+Backend: **104 tests, 99% coverage** (`app/` 359 statements, 2 missed). Front-end: 19 Vitest tests (validation, API errors, route changes, overlapping list requests).
 
 ## How to run
 
@@ -49,12 +53,12 @@ cd ../frontend && npm test
 
 ## Performance benchmarks (thresholds asserted in tests)
 
-| Scenario | Threshold | Measured (cloud container) |
+| Scenario | Threshold | Measured (Apple Silicon Mac, Python 3.15) |
 |---|---|---|
 | Import 50 CSV tickets | < 3 s | ~0.01 s |
 | Import 30 XML tickets with classification | < 5 s | ~0.01 s |
-| Classify 1000 tickets | < 2 s | ~0.04 s |
-| Create 200 tickets via API | < 10 s | ~0.9 s |
-| 5 filtered list calls with 500 tickets | < 2 s | ~0.07 s |
+| Classify 1000 tickets | < 2 s | ~0.08 s |
+| Create 200 tickets via API | < 10 s | ~0.4 s |
+| 5 filtered list calls with 500 tickets | < 2 s | ~0.02 s |
 
-The whole suite runs in about 3 seconds.
+The backend suite runs in about 7 seconds, most of it in the demo script tests.

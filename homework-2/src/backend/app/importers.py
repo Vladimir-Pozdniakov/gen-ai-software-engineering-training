@@ -91,8 +91,13 @@ def parse_xml(content: bytes) -> List[Dict[str, Any]]:
         root = ET.fromstring(content)
     except (ET.ParseError, LookupError, ValueError) as exc:  # LookupError/ValueError: bad encoding
         raise ImportFormatError(f"Invalid XML: {exc}") from exc
+    if root.tag not in ("tickets", "ticket"):
+        raise ImportFormatError(f"Invalid XML: expected a <tickets> root element, found <{root.tag}>")
     elements = [root] if root.tag == "ticket" else list(root)
-    return [_xml_record(e) for e in elements if e.tag == "ticket"]
+    return [
+        _xml_record(e) if e.tag == "ticket" else {"__invalid__": f"expected a <ticket> element, found <{e.tag}>"}
+        for e in elements
+    ]
 
 
 PARSERS = {"csv": parse_csv, "json": parse_json, "xml": parse_xml}

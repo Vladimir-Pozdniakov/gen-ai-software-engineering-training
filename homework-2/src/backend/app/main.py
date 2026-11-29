@@ -16,6 +16,7 @@ from .models import (Category, Classification, Priority, Status, Ticket,
 from .store import TicketStore
 
 logging.basicConfig(level=logging.INFO)
+decision_log = logging.getLogger("classification")
 
 app = FastAPI(title="Customer Support Ticket API", version="1.0.0")
 app.add_middleware(
@@ -29,7 +30,7 @@ def _error_list(exc: ValidationError) -> List[str]:
 
 
 def _apply_classification(ticket: Ticket) -> Classification:
-    result = classify(ticket.subject, ticket.description)
+    result = classify(ticket.subject, ticket.description, ticket.id)
     ticket.category = result.category
     ticket.priority = result.priority
     ticket.classification = result
@@ -126,6 +127,10 @@ def get_ticket(ticket_id: str) -> Ticket:
 def update_ticket(ticket_id: str, payload: TicketUpdate) -> Ticket:
     ticket = _get_or_404(ticket_id)
     changes = payload.model_dump(exclude_unset=True)
+    for key in ("category", "priority"):
+        old = getattr(ticket, key)
+        if key in changes and changes[key] != old:
+            decision_log.info("manual override ticket=%s %s: %s -> %s", ticket.id, key, old.value, changes[key].value)
     for key, value in changes.items():
         if key == "metadata":
             # Merge: metadata fields that were not sent keep their current values.

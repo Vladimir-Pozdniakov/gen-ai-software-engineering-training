@@ -19,14 +19,22 @@
 5. Run/test commands (see HOWTORUN.md) and import design decisions (partial success, normalized records)
 6. Pitfall: tests package imports use `from tests.conftest import upload`
 
+## When memory was used
+
+The first version of the code was built in a cloud session that did not have the plugin. claude-mem was used afterwards, in local Claude Code sessions for codebase review, follow-up questions and bug fixing.
+
 ## Viewing the stored entries
 
-On the author's machine the claude-mem web viewer runs at <http://localhost:37701/> (the port can differ per install; other documentation mentions 37777). Open it to browse and search the observations and take the `memory_entries.png` screenshot.
+claude-mem serves a local web viewer; the port can differ per install (for example <http://localhost:37701/>). Open it to browse and search the observations.
 
 ## Verify recall in a new session
 
-Start a fresh Claude Code session in this repo and ask, for example, "What stack and constraints are we using for homework 2?". The agent should answer from memory search without re-pasting the context.
+Start a fresh Claude Code session in this repo and ask, for example, "What stack does homework 2 use?". The agent should answer from memory without re-pasting the context.
 
-## Evidence still to capture (by the author, on their machine)
+## Evidence
 
-Screenshots in `docs/screenshots/`: `memory_plugin_active.png`, `memory_entries.png`, `memory_recall_new_session.png`. These could not be produced from the cloud session that built the code, because the plugin runs in the author's own Claude Code.
+| What it shows | Screenshot |
+|---|---|
+| Plugin installed and enabled | [memory_plugin_active-1.png](screenshots/memory_plugin_active-1.png), [memory_plugin_active-2.png](screenshots/memory_plugin_active-2.png) |
+| Stored entries | [memory_entries.png](screenshots/memory_entries.png) |
+| Recall in a new session | [memory_recall_new_session.png](screenshots/memory_recall_new_session.png) |

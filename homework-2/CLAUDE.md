@@ -13,7 +13,7 @@ homework-2/
     ├── backend/
     │   ├── app/            main.py (routes), models.py, importers.py, classifier.py, store.py
     │   ├── scripts/        generate_samples.py (sample + invalid data, deterministic)
-    │   └── tests/          8 test files + fixtures/
+    │   └── tests/          10 test files + fixtures/
     └── frontend/           src/views, src/api/client.js, src/validation.js, src/stores
 ```
 
