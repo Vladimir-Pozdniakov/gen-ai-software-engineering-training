@@ -45,7 +45,7 @@ curl -F file=@demo/sample-data/sample_tickets.csv 'localhost:8000/tickets/import
 {"format":"csv","total":3,"successful":2,"failed":1,
  "errors":[{"record":2,"errors":["customer_email: value is not a valid email address: ..."]}]}
 ```
-Errors: `400` for unparseable files (invalid JSON/XML, empty CSV, unsupported type). Invalid *records* never fail the request; they are reported in `errors` (1-based `record`).
+Errors: `400` for unparseable files (invalid JSON/XML, empty CSV, unsupported type). Invalid *records* (including a non-object `metadata`) never fail the request; they are reported in `errors` (1-based `record`).
 
 Formats: CSV has one ticket per row (`tags` comma-separated; `source`,`browser`,`device_type` as columns). JSON is an array or `{"tickets":[...]}`. XML is `<tickets><ticket>…</ticket></tickets>` with nested `<tags><tag/></tags>` and `<metadata>`.
 
@@ -62,7 +62,7 @@ curl localhost:8000/tickets/<id>
 ```
 
 ### PUT /tickets/{id} — update (200 / 404 / 422)
-Partial update; only supplied fields change. Used for manual override of category/priority.
+Partial update; only supplied fields change. Used for manual override of category/priority. Sending `null` is rejected (422) for every field except `assigned_to` (which unassigns), and `subject`, `customer_id` and `customer_name` must not be blank.
 ```bash
 curl -X PUT localhost:8000/tickets/<id> -H 'Content-Type: application/json' -d '{"status":"resolved","priority":"low"}'
 ```

@@ -13,7 +13,7 @@ A customer-support ticket manager: a **FastAPI** REST API that imports tickets f
 - Bulk import from **CSV / JSON / XML** with a per-record error report (total / successful / failed)
 - Keyword-based **auto-classification** (category, priority, confidence 0–1, reasoning, keywords found): on demand, on creation (`?auto_classify=true`) or on import; manual override via `PUT`; every decision is logged
 - Vue front-end: filters, create/edit forms with client-side validation, detail view with classification, bulk import, toasts, responsive layout
-- **66 backend tests, 99% coverage**; 7 front-end unit tests
+- **75 backend tests, 99% coverage**; 7 front-end unit tests
 
 ## Architecture
 

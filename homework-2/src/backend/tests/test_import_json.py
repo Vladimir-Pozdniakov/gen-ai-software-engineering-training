@@ -32,3 +32,18 @@ def test_json_invalid_records_and_non_object_items(client, fixture_bytes):
     assert r["failed"] == 3
     r = upload(client, "x.json", b'[1, "two"]').json()
     assert r["failed"] == 2 and "object" in r["errors"][0]["errors"][0]
+
+
+# --- Regression test for bug found in review ---
+
+@pytest.mark.parametrize("bad_metadata", ["abc", 5, ["a"], True])
+def test_non_object_metadata_is_a_per_record_error(client, bad_metadata):
+    """A record with "metadata": "abc" used to crash the request with a 500."""
+    good = {"customer_id": "C1", "customer_email": "a@b.com", "customer_name": "A",
+            "subject": "Hello", "description": "A long enough description."}
+    payload = json.dumps([{**good, "metadata": bad_metadata}, good]).encode()
+    r = upload(client, "x.json", payload)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["total"] == 2 and body["successful"] == 1 and body["failed"] == 1
+    assert body["errors"][0]["record"] == 1 and "metadata" in body["errors"][0]["errors"][0]

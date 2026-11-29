@@ -76,3 +76,28 @@ def test_delete_ticket(client, valid_payload):
     assert client.delete(f"/tickets/{tid}").status_code == 204
     assert client.get(f"/tickets/{tid}").status_code == 404
     assert client.delete(f"/tickets/{tid}").status_code == 404
+
+
+# --- Regression tests for bugs found in review ---
+
+def test_update_rejects_null_for_required_fields(client, valid_payload):
+    """PUT {"subject": null} used to return 200 and later break GET /tickets?q=..."""
+    tid = client.post("/tickets", json=valid_payload).json()["id"]
+    for field in ("subject", "description", "customer_email", "category", "priority", "status", "tags", "metadata"):
+        assert client.put(f"/tickets/{tid}", json={field: None}).status_code == 422, field
+    assert client.get(f"/tickets/{tid}").json()["subject"] == valid_payload["subject"]
+    assert client.get("/tickets", params={"q": "x"}).status_code == 200
+
+
+def test_update_allows_null_assigned_to_to_unassign(client, valid_payload):
+    tid = client.post("/tickets", json={**valid_payload, "assigned_to": "agent.smith"}).json()["id"]
+    r = client.put(f"/tickets/{tid}", json={"assigned_to": None})
+    assert r.status_code == 200 and r.json()["assigned_to"] is None
+
+
+def test_update_rejects_blank_strings(client, valid_payload):
+    """PUT {"subject": "   "} used to be accepted (blank check only ran on create)."""
+    tid = client.post("/tickets", json=valid_payload).json()["id"]
+    for field in ("subject", "customer_id", "customer_name"):
+        assert client.put(f"/tickets/{tid}", json={field: "   "}).status_code == 422, field
+    assert client.get(f"/tickets/{tid}").json()["subject"] == valid_payload["subject"]

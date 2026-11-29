@@ -77,7 +77,12 @@ class TicketCreate(TicketBase):
 
 
 class TicketUpdate(BaseModel):
-    """All fields optional for partial updates (PUT merges onto existing)."""
+    """All fields optional for partial updates (PUT merges onto existing).
+
+    Omitting a field leaves it unchanged. Explicitly sending ``null`` is only
+    allowed for ``assigned_to`` (to unassign); every other field is required on
+    the ticket, so ``null`` is rejected, and string fields must not be blank.
+    """
 
     customer_id: Optional[str] = Field(default=None, min_length=1)
     customer_email: Optional[EmailStr] = None
@@ -90,6 +95,24 @@ class TicketUpdate(BaseModel):
     assigned_to: Optional[str] = None
     tags: Optional[List[str]] = None
     metadata: Optional[Metadata] = None
+
+
+    @field_validator(
+        "customer_id", "customer_email", "customer_name", "subject", "description",
+        "category", "priority", "status", "tags", "metadata", mode="before",
+    )
+    @classmethod
+    def not_null(cls, v):
+        if v is None:
+            raise ValueError("must not be null")
+        return v
+
+    @field_validator("customer_id", "customer_name", "subject")
+    @classmethod
+    def not_blank(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and not v.strip():
+            raise ValueError("must not be blank")
+        return v
 
 
 class Classification(BaseModel):

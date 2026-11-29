@@ -1,5 +1,6 @@
 """Keyword-based ticket classification (category + priority)."""
 import logging
+import re
 from typing import Dict, List, Tuple
 
 from .models import Category, Classification, Priority
@@ -36,8 +37,17 @@ PRIORITY_KEYWORDS: List[Tuple[Priority, List[str]]] = [
 ]
 
 
+def _pattern(word: str) -> "re.Pattern[str]":
+    """Whole-word match: 'bug' must not match 'debug', '500' must not match '1500'.
+
+    Keywords ending in a letter also accept a simple plural ('bug' -> 'bugs').
+    """
+    suffix = r"(?:e?s)?" if word[-1].isalpha() else ""
+    return re.compile(rf"(?<!\w){re.escape(word)}{suffix}(?!\w)")
+
+
 def _find(text: str, words: List[str]) -> List[str]:
-    return [w for w in words if w in text]
+    return [w for w in words if _pattern(w).search(text)]
 
 
 def classify(subject: str, description: str) -> Classification:

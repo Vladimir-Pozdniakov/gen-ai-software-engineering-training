@@ -16,7 +16,12 @@ META_KEYS = ("source", "browser", "device_type")
 def _normalize_flat(row: Dict[str, Any]) -> Dict[str, Any]:
     """Fold flat metadata columns / tags string into the nested ticket shape."""
     rec = {k: v for k, v in row.items() if k not in META_KEYS and not k.startswith("metadata.")}
-    meta = dict(rec.pop("metadata", None) or {})
+    raw_meta = rec.pop("metadata", None)
+    if raw_meta is not None and not isinstance(raw_meta, dict):
+        # Keep the bad value so validation reports it for this record only.
+        rec["metadata"] = raw_meta
+        raw_meta = None
+    meta = dict(raw_meta or {})
     for k in META_KEYS:
         if row.get(k) not in (None, ""):
             meta[k] = row[k]
