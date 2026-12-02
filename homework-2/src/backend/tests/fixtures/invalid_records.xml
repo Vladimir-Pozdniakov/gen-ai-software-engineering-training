@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='utf-8'?>
+<tickets>
+  <ticket>
+    <customer_id>CUST-1001</customer_id>
+    <customer_email>not-an-email</customer_email>
+    <customer_name>Customer 1</customer_name>
+    <subject>Password reset email not received #1</subject>
+    <description>I requested a password reset three times but no email arrived. Please help me sign in again.</description>
+    <category>account_access</category>
+    <priority>high</priority>
+    <status>waiting_customer</status>
+    <tags>
+      <tag>vip</tag>
+      <tag>billing</tag>
+    </tags>
+    <metadata>
+      <source>api</source>
+      <browser>Firefox</browser>
+      <device_type>tablet</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1002</customer_id>
+    <customer_email>customer2@example.com</customer_email>
+    <customer_name>Customer 2</customer_name>
+    <subject>App crashes on startup #2</subject>
+    <description>short</description>
+    <category>technical_issue</category>
+    <priority>low</priority>
+    <status>new</status>
+    <tags>
+      <tag>billing</tag>
+      <tag>mobile</tag>
+    </tags>
+    <metadata>
+      <source>chat</source>
+      <browser>Edge</browser>
+      <device_type>mobile</device_type>
+    </metadata>
+  </ticket>
+  <ticket>
+    <customer_id>CUST-1003</customer_id>
+    <customer_email>customer3@example.com</customer_email>
+    <customer_name>Customer 3</customer_name>
+    <subject>Dashboard is very slow #3</subject>
+    <description>Loading the dashboard takes over a minute and sometimes fails with a timeout error message.</description>
+    <category>nonsense</category>
+    <priority>medium</priority>
+    <status>in_progress</status>
+    <tags>
+      <tag>mobile</tag>
+      <tag>followup</tag>
+    </tags>
+    <metadata>
+      <source>web_form</source>
+      <browser>Chrome</browser>
+      <device_type>mobile</device_type>
+    </metadata>
+  </ticket>
+</tickets>

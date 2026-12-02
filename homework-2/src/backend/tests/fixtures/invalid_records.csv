@@ -1,0 +1,4 @@
+customer_id,customer_email,customer_name,subject,description,category,priority,status,assigned_to,tags,source,browser,device_type
+CUST-1001,not-an-email,Customer 1,Password reset email not received #1,I requested a password reset three times but no email arrived. Please help me sign in again.,account_access,high,waiting_customer,,"vip,billing",api,Firefox,tablet
+CUST-1002,customer2@example.com,Customer 2,App crashes on startup #2,short,technical_issue,low,new,,"billing,mobile",chat,Edge,mobile
+CUST-1003,customer3@example.com,Customer 3,Dashboard is very slow #3,Loading the dashboard takes over a minute and sometimes fails with a timeout error message.,nonsense,medium,in_progress,,"mobile,followup",web_form,Chrome,mobile

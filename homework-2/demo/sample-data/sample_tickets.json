@@ -1,0 +1,402 @@
+[
+  {
+    "customer_id": "CUST-1050",
+    "customer_email": "customer50@example.com",
+    "customer_name": "Customer 50",
+    "subject": "Bug: wrong total in cart #50",
+    "description": "Steps to reproduce: add two items, apply coupon. Expected total 90 but actual total shows 100. Defect in discount logic.",
+    "category": "bug_report",
+    "priority": "high",
+    "status": "in_progress",
+    "assigned_to": "agent.jones",
+    "tags": [
+      "vip",
+      "mobile"
+    ],
+    "metadata": {
+      "source": "phone",
+      "browser": "Edge",
+      "device_type": "tablet"
+    }
+  },
+  {
+    "customer_id": "CUST-1051",
+    "customer_email": "customer51@example.com",
+    "customer_name": "Customer 51",
+    "subject": "Bug: avatar upload fails #51",
+    "description": "Steps to reproduce: open profile, upload PNG over 2MB. Expected a preview, actual: nothing happens. Regression since last release.",
+    "category": "bug_report",
+    "priority": "high",
+    "status": "in_progress",
+    "assigned_to": null,
+    "tags": [
+      "web",
+      "followup"
+    ],
+    "metadata": {
+      "source": "web_form",
+      "browser": "Firefox",
+      "device_type": "tablet"
+    }
+  },
+  {
+    "customer_id": "CUST-1052",
+    "customer_email": "customer52@example.com",
+    "customer_name": "Customer 52",
+    "subject": "General question about plans #52",
+    "description": "I would like to know more about the different plans your company offers for teams.",
+    "category": "other",
+    "priority": "medium",
+    "status": "resolved",
+    "assigned_to": "agent.jones",
+    "tags": [
+      "login",
+      "web"
+    ],
+    "metadata": {
+      "source": "api",
+      "browser": "Firefox",
+      "device_type": "tablet"
+    }
+  },
+  {
+    "customer_id": "CUST-1053",
+    "customer_email": "customer53@example.com",
+    "customer_name": "Customer 53",
+    "subject": "Production down - critical outage #53",
+    "description": "Our production system is down and this is critical. We see a 500 error on every API call, security team is alerted.",
+    "category": "technical_issue",
+    "priority": "urgent",
+    "status": "resolved",
+    "assigned_to": null,
+    "tags": [
+      "followup",
+      "web"
+    ],
+    "metadata": {
+      "source": "email",
+      "browser": "Edge",
+      "device_type": "mobile"
+    }
+  },
+  {
+    "customer_id": "CUST-1054",
+    "customer_email": "customer54@example.com",
+    "customer_name": "Customer 54",
+    "subject": "Important: blocking issue with sync #54",
+    "description": "This is an important and blocking error for our team, please fix asap. Sync fails with an exception.",
+    "category": "technical_issue",
+    "priority": "medium",
+    "status": "in_progress",
+    "assigned_to": null,
+    "tags": [
+      "vip",
+      "web"
+    ],
+    "metadata": {
+      "source": "chat",
+      "browser": "Safari",
+      "device_type": "mobile"
+    }
+  },
+  {
+    "customer_id": "CUST-1055",
+    "customer_email": "customer55@example.com",
+    "customer_name": "Customer 55",
+    "subject": "Minor cosmetic typo on homepage #55",
+    "description": "There is a minor cosmetic typo in the footer of the homepage, nothing urgent at all.",
+    "category": "other",
+    "priority": "urgent",
+    "status": "waiting_customer",
+    "assigned_to": "agent.smith",
+    "tags": [
+      "login",
+      "billing"
+    ],
+    "metadata": {
+      "source": "chat",
+      "browser": "Safari",
+      "device_type": "desktop"
+    }
+  },
+  {
+    "customer_id": "CUST-1056",
+    "customer_email": "customer56@example.com",
+    "customer_name": "Customer 56",
+    "subject": "Cannot log in to my account #56",
+    "description": "I can't access my account since the password reset. The 2FA code never arrives and I am locked out.",
+    "category": "account_access",
+    "priority": "urgent",
+    "status": "waiting_customer",
+    "assigned_to": null,
+    "tags": [
+      "billing",
+      "mobile"
+    ],
+    "metadata": {
+      "source": "web_form",
+      "browser": "Chrome",
+      "device_type": "tablet"
+    }
+  },
+  {
+    "customer_id": "CUST-1057",
+    "customer_email": "customer57@example.com",
+    "customer_name": "Customer 57",
+    "subject": "Password reset email not received #57",
+    "description": "I requested a password reset three times but no email arrived. Please help me sign in again.",
+    "category": "account_access",
+    "priority": "low",
+    "status": "waiting_customer",
+    "assigned_to": "agent.jones",
+    "tags": [
+      "mobile",
+      "followup"
+    ],
+    "metadata": {
+      "source": "phone",
+      "browser": "Chrome",
+      "device_type": "mobile"
+    }
+  },
+  {
+    "customer_id": "CUST-1058",
+    "customer_email": "customer58@example.com",
+    "customer_name": "Customer 58",
+    "subject": "App crashes on startup #58",
+    "description": "The application crashes with an error right after the splash screen. It happens on every launch.",
+    "category": "technical_issue",
+    "priority": "high",
+    "status": "waiting_customer",
+    "assigned_to": null,
+    "tags": [
+      "login",
+      "followup"
+    ],
+    "metadata": {
+      "source": "web_form",
+      "browser": "Firefox",
+      "device_type": "mobile"
+    }
+  },
+  {
+    "customer_id": "CUST-1059",
+    "customer_email": "customer59@example.com",
+    "customer_name": "Customer 59",
+    "subject": "Dashboard is very slow #59",
+    "description": "Loading the dashboard takes over a minute and sometimes fails with a timeout error message.",
+    "category": "technical_issue",
+    "priority": "low",
+    "status": "new",
+    "assigned_to": "agent.jones",
+    "tags": [
+      "mobile",
+      "billing"
+    ],
+    "metadata": {
+      "source": "api",
+      "browser": "Chrome",
+      "device_type": "tablet"
+    }
+  },
+  {
+    "customer_id": "CUST-1060",
+    "customer_email": "customer60@example.com",
+    "customer_name": "Customer 60",
+    "subject": "Question about my invoice #60",
+    "description": "I was charged twice on my credit card this month. Could you check the invoice and refund the duplicate payment?",
+    "category": "billing_question",
+    "priority": "medium",
+    "status": "closed",
+    "assigned_to": "agent.smith",
+    "tags": [
+      "login",
+      "followup"
+    ],
+    "metadata": {
+      "source": "api",
+      "browser": "Edge",
+      "device_type": "tablet"
+    }
+  },
+  {
+    "customer_id": "CUST-1061",
+    "customer_email": "customer61@example.com",
+    "customer_name": "Customer 61",
+    "subject": "Update subscription billing details #61",
+    "description": "I need to change the credit card on my subscription before the next billing date.",
+    "category": "billing_question",
+    "priority": "medium",
+    "status": "closed",
+    "assigned_to": null,
+    "tags": [
+      "web",
+      "followup"
+    ],
+    "metadata": {
+      "source": "chat",
+      "browser": "Firefox",
+      "device_type": "tablet"
+    }
+  },
+  {
+    "customer_id": "CUST-1062",
+    "customer_email": "customer62@example.com",
+    "customer_name": "Customer 62",
+    "subject": "Please add dark mode #62",
+    "description": "A dark mode would be nice for night usage. This is just a suggestion for a future enhancement.",
+    "category": "feature_request",
+    "priority": "medium",
+    "status": "resolved",
+    "assigned_to": "agent.jones",
+    "tags": [
+      "vip",
+      "mobile"
+    ],
+    "metadata": {
+      "source": "api",
+      "browser": "Firefox",
+      "device_type": "mobile"
+    }
+  },
+  {
+    "customer_id": "CUST-1063",
+    "customer_email": "customer63@example.com",
+    "customer_name": "Customer 63",
+    "subject": "Feature request: export to PDF #63",
+    "description": "Could you add an export to PDF option for reports? It would improve our weekly workflow a lot.",
+    "category": "feature_request",
+    "priority": "medium",
+    "status": "resolved",
+    "assigned_to": "agent.smith",
+    "tags": [
+      "followup",
+      "web"
+    ],
+    "metadata": {
+      "source": "phone",
+      "browser": "Edge",
+      "device_type": "tablet"
+    }
+  },
+  {
+    "customer_id": "CUST-1064",
+    "customer_email": "customer64@example.com",
+    "customer_name": "Customer 64",
+    "subject": "Bug: wrong total in cart #64",
+    "description": "Steps to reproduce: add two items, apply coupon. Expected total 90 but actual total shows 100. Defect in discount logic.",
+    "category": "bug_report",
+    "priority": "high",
+    "status": "new",
+    "assigned_to": "agent.smith",
+    "tags": [
+      "billing",
+      "login"
+    ],
+    "metadata": {
+      "source": "api",
+      "browser": "Chrome",
+      "device_type": "desktop"
+    }
+  },
+  {
+    "customer_id": "CUST-1065",
+    "customer_email": "customer65@example.com",
+    "customer_name": "Customer 65",
+    "subject": "Bug: avatar upload fails #65",
+    "description": "Steps to reproduce: open profile, upload PNG over 2MB. Expected a preview, actual: nothing happens. Regression since last release.",
+    "category": "bug_report",
+    "priority": "medium",
+    "status": "in_progress",
+    "assigned_to": null,
+    "tags": [
+      "web",
+      "vip"
+    ],
+    "metadata": {
+      "source": "web_form",
+      "browser": "Firefox",
+      "device_type": "mobile"
+    }
+  },
+  {
+    "customer_id": "CUST-1066",
+    "customer_email": "customer66@example.com",
+    "customer_name": "Customer 66",
+    "subject": "General question about plans #66",
+    "description": "I would like to know more about the different plans your company offers for teams.",
+    "category": "other",
+    "priority": "urgent",
+    "status": "resolved",
+    "assigned_to": "agent.smith",
+    "tags": [
+      "login",
+      "billing"
+    ],
+    "metadata": {
+      "source": "email",
+      "browser": "Edge",
+      "device_type": "mobile"
+    }
+  },
+  {
+    "customer_id": "CUST-1067",
+    "customer_email": "customer67@example.com",
+    "customer_name": "Customer 67",
+    "subject": "Production down - critical outage #67",
+    "description": "Our production system is down and this is critical. We see a 500 error on every API call, security team is alerted.",
+    "category": "technical_issue",
+    "priority": "low",
+    "status": "in_progress",
+    "assigned_to": null,
+    "tags": [
+      "login",
+      "vip"
+    ],
+    "metadata": {
+      "source": "web_form",
+      "browser": "Edge",
+      "device_type": "desktop"
+    }
+  },
+  {
+    "customer_id": "CUST-1068",
+    "customer_email": "customer68@example.com",
+    "customer_name": "Customer 68",
+    "subject": "Important: blocking issue with sync #68",
+    "description": "This is an important and blocking error for our team, please fix asap. Sync fails with an exception.",
+    "category": "technical_issue",
+    "priority": "high",
+    "status": "closed",
+    "assigned_to": "agent.smith",
+    "tags": [
+      "vip",
+      "billing"
+    ],
+    "metadata": {
+      "source": "email",
+      "browser": "Chrome",
+      "device_type": "mobile"
+    }
+  },
+  {
+    "customer_id": "CUST-1069",
+    "customer_email": "customer69@example.com",
+    "customer_name": "Customer 69",
+    "subject": "Minor cosmetic typo on homepage #69",
+    "description": "There is a minor cosmetic typo in the footer of the homepage, nothing urgent at all.",
+    "category": "other",
+    "priority": "high",
+    "status": "resolved",
+    "assigned_to": "agent.jones",
+    "tags": [
+      "billing",
+      "login"
+    ],
+    "metadata": {
+      "source": "phone",
+      "browser": "Safari",
+      "device_type": "mobile"
+    }
+  }
+]
