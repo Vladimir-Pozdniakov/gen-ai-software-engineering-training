@@ -16,7 +16,7 @@ This package specifies a **virtual card lifecycle** product for EU consumers. A 
 
 ## How I made it
 
-I did not ask the AI to write the specification at once. First, the AI interviewed me in rounds (a "grilling" session) with 25 design questions. Each question had a recommended answer, and I made the decision. Then the AI wrote the files from these decisions. The AI also chose some detail values, such as bank maximum limits and retry times. The specification marks all numbers as assumed targets. I also instructed AI to use the ASD-STE100 (Simplified Technical English) style guide to reduce ambiguity for people and agents.
+I did not ask the AI to write the specification at once. First, the AI interviewed me in rounds (a "grilling" session) with 25 design questions. Each question had a recommended answer, and I made the decision. Then the AI wrote the files from these decisions. The AI also chose some detail values, such as bank maximum limits and retry times. The specification marks all numbers as assumed targets. I also instructed AI to use the ASD-STE100 (Simplified Technical English) style guide to reduce ambiguity for people and agents. A later AI review against `TASKS.md` found gaps, and the AI filled them.
 
 ## Rationale
 
@@ -52,10 +52,10 @@ The numbers are assumptions. A real project must confirm them with load data and
 
 A regulated product needs evidence, not only tests. Therefore the specification has:
 
-- Acceptance criteria on each of the 26 tasks.
-- A test ID rule for each of the 43 edge cases.
-- Seven test categories and a processor fake that can fail.
-- Six manual compliance checkpoints.
+- Acceptance criteria on each of the 27 tasks.
+- A test ID rule for each of the 45 edge cases.
+- Nine test categories and a processor fake that can fail.
+- Seven manual review checkpoints.
 - A traceability matrix from objective to task, edge case, test and review.
 
 I put more verification on concurrency, authorization and audit, because errors there are hard to see and costly.
@@ -65,7 +65,6 @@ I put more verification on concurrency, authorization and audit, because errors 
 - Each task keeps the four template questions (prompt, file, function, details). It adds the objective, the edge cases and the acceptance criteria.
 - IDs (`MO`, `NFR`, `IN`, `T`, `EC`, `CR`, `A`) make references short and checkable.
 - The rules are split by topic, so each file is small.
-- The documents use Simplified Technical English (ASD-STE100) as a style guide. This reduces ambiguity for people and for agents.
 
 ## Industry best practices
 
@@ -89,6 +88,9 @@ I put more verification on concurrency, authorization and audit, because errors 
 | Daily and hourly reconciliation | T-20, EC-37, EC-38, CR-5 |
 | Do not tell the user the fraud logic | Spec §5 (IN-22), T-21 |
 | Measurable SLOs, RPO and RTO | Spec §3.4, §3.5 |
+| Card number detection in free text | Spec §4.6, T-07, T-17, EC-31, EC-44 |
+| Fixed reason codes for staff actions | Spec §4.6, T-17 |
+| Recovery drills and availability reports | Spec §9, T-27, CR-7 |
 | Synthetic test data only | Spec §9, `testing.md` |
 
 The legal references are design assumptions. They are not legal advice and not a compliance claim.

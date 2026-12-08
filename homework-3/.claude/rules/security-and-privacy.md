@@ -7,14 +7,14 @@
 - Return `404` for another user's resource.
 - Require SCA for create, unfreeze, limit increase and card details.
 - Do not require SCA for freeze, close or limit decrease.
-- Staff writes need a reason code.
+- Staff writes need a reason code from section 4.6 of the specification.
 - A person never approves their own request.
 
 ## Logging
 
 - Log only fields on the allow list.
 - Never log request or response bodies.
-- Never log PAN, CVV, access tokens, processor tokens, session tokens or SCA proofs.
+- Never log PAN, CVV, access tokens, processor tokens, session tokens, SCA proofs, card nicknames or staff notes.
 - Include `correlation_id` in each log entry.
 
 ## Input and output
