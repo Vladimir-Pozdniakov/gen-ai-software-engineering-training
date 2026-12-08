@@ -9,7 +9,7 @@
 
 ## Identifiers and time
 
-- Use prefixed opaque IDs: `card_`, `txn_`, `aud_`, `alr_`, `apr_`.
+- Use prefixed opaque IDs: `card_`, `txn_`, `aud_`, `alr_`, `apr_`, `exp_`, `era_`, `ntf_`.
 - Never use a sequential database ID in an API.
 - Use timezone-aware UTC `datetime` values only. Never use `datetime.utcnow()`.
 

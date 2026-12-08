@@ -16,7 +16,7 @@ This package specifies a **virtual card lifecycle** product for EU consumers. A 
 
 ## How I made it
 
-I did not ask the AI to write the specification at once. First, the AI interviewed me in rounds (a "grilling" session) with 25 design questions. Each question had a recommended answer, and I made the decision. Then the AI wrote the files from these decisions. The AI also chose some detail values, such as bank maximum limits and retry times. The specification marks all numbers as assumed targets. I also instructed AI to use the AES-STE100 (Simplified Technical English) style guide to reduce ambiguity for people and agents.
+I did not ask the AI to write the specification at once. First, the AI interviewed me in rounds (a "grilling" session) with 25 design questions. Each question had a recommended answer, and I made the decision. Then the AI wrote the files from these decisions. The AI also chose some detail values, such as bank maximum limits and retry times. The specification marks all numbers as assumed targets. I also instructed AI to use the ASD-STE100 (Simplified Technical English) style guide to reduce ambiguity for people and agents.
 
 ## Rationale
 
@@ -52,8 +52,8 @@ The numbers are assumptions. A real project must confirm them with load data and
 
 A regulated product needs evidence, not only tests. Therefore the specification has:
 
-- Acceptance criteria on each of the 24 tasks.
-- A test ID rule for each of the 41 edge cases.
+- Acceptance criteria on each of the 26 tasks.
+- A test ID rule for each of the 43 edge cases.
 - Seven test categories and a processor fake that can fail.
 - Six manual compliance checkpoints.
 - A traceability matrix from objective to task, edge case, test and review.

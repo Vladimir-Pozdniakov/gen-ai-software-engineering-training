@@ -45,7 +45,7 @@ An EU consumer can create and control virtual payment cards safely, and the bank
 
 | Role | Can do | Cannot do |
 |---|---|---|
-| `CARDHOLDER` | Manage and view their own cards | See other users' cards; remove a bank or fraud freeze |
+| `CARDHOLDER` | Manage and view their own cards; request erasure of their data | See other users' cards; remove a bank or fraud freeze |
 | `OPS_AGENT` | View cards, add or remove bank and fraud freezes, close cards, handle alerts | See PAN or CVV; change limits; act without a reason code; approve their own request |
 | `COMPLIANCE_OFFICER` | Read and export audit records | Change cards, limits or alerts |
 | `SYSTEM` | Process processor events, retry commands, reconcile | Make a card less restrictive without a human request |
@@ -100,7 +100,7 @@ An EU consumer can create and control virtual payment cards safely, and the bank
 - **NFR-12** Each state change writes its audit record in the **same database transaction**. If the audit write fails, the change fails.
 - **NFR-13** The audit log is append-only. The application database role has no `UPDATE` or `DELETE` permission on it.
 - **NFR-14** Each audit record contains:
-  - `audit_id`, `occurred_at` (UTC), `sequence`
+  - `audit_id`, `occurred_at` (UTC), `chain_id`, `sequence` (per chain)
   - `actor_id`, `actor_role`, `action`, `card_id`
   - `reason_code`, `before`, `after`, `outcome`
   - `correlation_id`, `idempotency_key`
@@ -115,7 +115,7 @@ An EU consumer can create and control virtual payment cards safely, and the bank
 | **NFR-17** | Monthly availability, all endpoints | 99.9 % | About 43 minutes of downtime; usual for a consumer account feature |
 | **NFR-18** | Monthly availability, freeze and close | 99.95 % | A user needs these when money is at risk |
 | **NFR-19** | Recovery point objective | ≤ 1 minute | Reconciliation can restore a short gap from the processor |
-| **NFR-20** | Recovery time objective | ≤ 1 hour | The processor continues to enforce limits during an outage |
+| **NFR-20** | Recovery time objective | Freeze and close ≤ 15 minutes; other endpoints ≤ 30 minutes | One recovery must fit in the monthly downtime of NFR-17 and NFR-18 |
 
 ### 3.5 Performance budgets
 
@@ -182,6 +182,12 @@ A card can have more than one hold at the same time.
 
 The card becomes `ACTIVE` only when no hold remains. A cardholder who removes the `USER` hold does not remove other holds.
 
+Hold removal:
+
+- If other holds remain, remove the hold at once. No processor command is necessary.
+- If it is the last hold, keep it and set `removal_requested_at`. Remove it only after the processor confirms.
+- If the command expires or fails, keep the hold and clear `removal_requested_at`.
+
 ### 4.3 Limits
 
 | Limit | Default | Bank maximum |
@@ -201,14 +207,19 @@ Rules:
 
 | Entity | Main fields |
 |---|---|
-| `Card` | `card_id`, `owner_id`, `type` (`MULTI_USE`, `SINGLE_USE`), `state`, `pending_change`, `processor_token`, `last4`, `network`, `nickname`, `limits`, `version`, timestamps |
-| `FreezeHold` | `card_id`, `hold_type`, `reason_code`, `added_by`, `added_at`, `removed_by`, `removed_at` |
+| `Card` | `card_id`, `owner_id`, `type` (`MULTI_USE`, `SINGLE_USE`), `state`, `pending_change`, `processor_token`, `last4`, `network`, `nickname`, `limits`, `close_reason`, `version`, timestamps |
+| `FreezeHold` | `card_id`, `hold_type`, `reason_code`, `added_by`, `added_at`, `removal_requested_at`, `removed_by`, `removed_at` |
 | `ProcessorCommand` | `command_id`, `card_id`, `sequence`, `kind`, `payload`, `status`, `attempts`, `next_attempt_at` |
 | `Transaction` | `transaction_id`, `card_id`, `processor_ref`, `kind` (`PURCHASE`, `REFUND`), `status`, `amount_minor`, `currency`, `original_amount_minor`, `original_currency`, `merchant_name`, `occurred_at` |
 | `AuditRecord` | See NFR-14 |
-| `Alert` | `alert_id`, `rule`, `card_id`, `status`, `assignee`, `resolution` |
+| `Alert` | `alert_id`, `rule`, `card_id`, `priority` (`NORMAL`, `HIGH`), `status`, `assignee`, `resolution`, `version` |
 | `ApprovalRequest` | `request_id`, `action`, `card_id`, `requested_by`, `approved_by`, `status`, `expires_at` |
 | `IdempotencyRecord` | `actor_id`, `route`, `key`, `request_hash`, `response`, `expires_at` |
+| `WebhookEvent` | `event_id`, `received_at`, `payload`, `status` (`RECEIVED`, `APPLIED`, `QUARANTINED`) |
+| `ScaProofUse` | `proof_hash`, `user_id`, `used_at`, `expires_at` |
+| `ExportJob` | `export_id`, `requested_by`, `filters`, `status`, `record_count`, `file_ref`, `expires_at` |
+| `ErasureRequest` | `erasure_id`, `user_id`, `status` (`COMPLETED`, `REJECTED`), `reason_code`, `kept_categories`, `requested_at` |
+| `Notification` | `notification_id`, `user_id`, `card_id`, `kind`, `status` (`PENDING`, `SENT`, `FAILED`), `attempts`, `next_attempt_at` |
 
 Purchase status: `AUTHORIZED` → `SETTLED` or `REVERSED`. `DECLINED` is final.
 
@@ -225,8 +236,10 @@ Purchase status: `AUTHORIZED` → `SETTLED` or `REVERSED`. `DECLINED` is final.
 | `GET /v1/cards/{id}/transactions` | Cardholder | No | No | T-15 |
 | `POST /v1/cards/{id}/details-session` | Cardholder | Yes | Yes | T-16 |
 | `POST /v1/webhooks/processor` | Processor | Signature | Event ID | T-14 |
-| `/v1/ops/...` | Ops agent | Staff multi-factor login | Yes for writes | T-17, T-18 |
-| `/v1/compliance/audit-exports` | Compliance officer | Staff multi-factor login | Yes | T-19 |
+| `/v1/ops/...` (cards, holds, approvals, alerts) | Ops agent | Staff multi-factor login | Yes for writes | T-17, T-18, T-25 |
+| `POST /v1/compliance/audit-exports` | Compliance officer | Staff multi-factor login | Yes | T-19 |
+| `GET /v1/compliance/audit-exports/{id}` | Compliance officer | Staff multi-factor login | No | T-19 |
+| `POST /v1/erasure-requests` | Cardholder | No | Yes | T-23 |
 
 ---
 
@@ -237,12 +250,13 @@ Purchase status: `AUTHORIZED` → `SETTLED` or `REVERSED`. `DECLINED` is final.
 - **IN-1** Store money as a signed 64-bit integer in minor units, with an ISO 4217 code. Never use floating point.
 - **IN-2** In JSON, send `{"amount_minor": 1250, "currency": "EUR"}`.
 - **IN-3** Cards use `EUR` only. For a foreign payment, the processor supplies the EUR amount. Store the original amount only for display.
-- **IN-4** IDs are opaque UUIDv7 values with a prefix: `card_`, `txn_`, `aud_`, `alr_`, `apr_`.
+- **IN-4** IDs are opaque UUIDv7 values with a prefix: `card_`, `txn_`, `aud_`, `alr_`, `apr_`, `exp_`, `era_`, `ntf_`.
 - **IN-5** Store timestamps as UTC. Send them as RFC 3339 with `Z`.
 
 ### Writes and concurrency
 
-- **IN-6** Each write needs an `Idempotency-Key` header. The scope is actor plus route.
+- **IN-6** Each user or staff write needs an `Idempotency-Key` header. The scope is actor plus route. Webhooks use the event ID.
+  - No key: return `400`.
   - Same key and same body: return the stored response.
   - Same key and different body: return `422 idempotency_key_reused`.
   - Same key while the first request runs: return `409 request_in_progress`.
@@ -313,10 +327,11 @@ service/
     db/            models.py, migrations/
     audit/         writer.py, chain.py, export.py
     security/      authz.py, sca.py, webhook_signature.py, rate_limit.py
-    api/           problems.py, idempotency.py, cards.py, transactions.py, ops.py, compliance.py, webhooks.py
+    api/           problems.py, idempotency.py, cards.py, transactions.py, ops.py, compliance.py, webhooks.py, privacy.py
     processor/     client.py, outbox.py
     jobs/          reconcile.py, retention.py
     risk/          rules.py, alerts.py
+    notifications/ notifier.py
     privacy/       logging.py, erasure.py
   tests/           unit/, integration/, contract/, e2e/, performance/, fixtures/
   docs/            runbook.md, data-inventory.md, compliance-checklist.md
@@ -340,7 +355,7 @@ Do the tasks in this order. A task is complete only when each acceptance criteri
 | Card lifecycle | T-07 to T-13 |
 | Events and visibility | T-14 to T-16 |
 | Ops and compliance | T-17 to T-19 |
-| Safety, privacy, verification | T-20 to T-24 |
+| Safety, privacy, notifications, verification | T-20 to T-26 |
 
 ### T-01 — Money, ID and time types
 
@@ -373,8 +388,8 @@ Do the tasks in this order. A task is complete only when each acceptance criteri
 - **Serves:** MO-5, MO-6
 - **Prompt:** "Create an audit writer that runs in the caller's transaction and chains record hashes."
 - **File:** CREATE `app/audit/writer.py`, `app/audit/chain.py`
-- **Function:** `write_audit(session, event)`, `verify_chain(from_seq, to_seq)`
-- **Details:** Follow NFR-12 to NFR-15. Chain records per card, so cards do not wait for each other. Use the actor chain for events without a card.
+- **Function:** `write_audit(session, event)`, `verify_chain(chain_id, from_seq, to_seq)`
+- **Details:** Follow NFR-12 to NFR-15. Chain records per card, so cards do not wait for each other. `chain_id` is the card ID, or the actor ID for events without a card.
 - **Edge cases:** EC-24, EC-35
 - **Acceptance criteria:**
   - [ ] If the audit insert fails, the card change rolls back.
@@ -433,7 +448,7 @@ Do the tasks in this order. A task is complete only when each acceptance criteri
 - **Acceptance criteria:**
   - [ ] The response contains no PAN or CVV.
   - [ ] Parallel requests cannot create a sixth open card.
-  - [ ] If issuance has no confirmation after 15 minutes, the system queries the processor. It closes the card with reason `ISSUANCE_FAILED` only if no card exists there.
+  - [ ] If issuance has no confirmation after 15 minutes, the system queries the processor. It closes the card with `close_reason` `ISSUANCE_FAILED` only if no card exists there.
 
 ### T-08 — List and show cards
 
@@ -454,7 +469,7 @@ Do the tasks in this order. A task is complete only when each acceptance criteri
 - **Prompt:** "Add the cardholder freeze action."
 - **File:** UPDATE `app/api/cards.py`, `app/domain/card.py`
 - **Function:** `freeze_card()`, `Card.add_hold()`
-- **Details:** No SCA and no `expected_version`. Add the `USER` hold and cancel unsent permissive commands. Return `200` if the processor confirms in the request, else `202` with `pending_change: FREEZE`.
+- **Details:** No SCA and no `expected_version`. Add the `USER` hold and cancel unsent permissive commands. If a hold has a pending removal, clear `removal_requested_at` and send the freeze command again. Return `200` if the processor confirms in the request, else `202` with `pending_change: FREEZE`.
 - **Edge cases:** EC-01, EC-11, EC-12, EC-13
 - **Acceptance criteria:**
   - [ ] The state is not `FROZEN` before confirmation.
@@ -468,12 +483,13 @@ Do the tasks in this order. A task is complete only when each acceptance criteri
 - **Prompt:** "Add the cardholder unfreeze action."
 - **File:** UPDATE `app/api/cards.py`, `app/domain/card.py`
 - **Function:** `unfreeze_card()`, `Card.remove_hold()`
-- **Details:** Require SCA and `expected_version`. Remove only the `USER` hold. Send an unfreeze command only when no hold remains.
+- **Details:** Require SCA and `expected_version`. Remove only the `USER` hold, as section 4.2 specifies. Send an unfreeze command only when it is the last hold.
 - **Edge cases:** EC-02, EC-13, EC-14
 - **Acceptance criteria:**
   - [ ] A card with a `BANK` or `FRAUD` hold stays `FROZEN`, and the response says so.
   - [ ] A freeze that arrives during a pending unfreeze leaves the card frozen.
   - [ ] The audit record shows which holds remain.
+  - [ ] An expired unfreeze leaves the card `FROZEN` with the `USER` hold.
 
 ### T-11 — Close card
 
@@ -494,7 +510,7 @@ Do the tasks in this order. A task is complete only when each acceptance criteri
 - **Prompt:** "Add limit changes with validation and SCA for increases."
 - **File:** CREATE `app/domain/limits.py`; UPDATE `app/api/cards.py`
 - **Function:** `validate_limits()`, `classify_change()`, `set_limits()`
-- **Details:** Follow section 4.3. The request contains all three values. If any value increases, treat the whole request as an increase. Apply all values or none.
+- **Details:** Follow section 4.3. The request contains all three values. If any value increases, treat the whole request as an increase. Apply all values or none. A wrong JSON type or a decimal returns `400`. A value above a bank maximum returns `422 limit_above_maximum`. Each other rule failure returns `422 limit_invalid`.
 - **Edge cases:** EC-02, EC-04, EC-10, EC-16
 - **Acceptance criteria:**
   - [ ] Each rule in section 4.3 has a boundary test: below, at and above.
@@ -513,7 +529,7 @@ Do the tasks in this order. A task is complete only when each acceptance criteri
 - **Acceptance criteria:**
   - [ ] The card closes after one approved purchase.
   - [ ] A reversal of that purchase does not reopen the card.
-  - [ ] A second approval creates a high-priority alert.
+  - [ ] A second approval creates an alert with `HIGH` priority.
 
 ### T-14 — Processor webhook ingestion
 
@@ -589,8 +605,8 @@ Do the tasks in this order. A task is complete only when each acceptance criteri
 - **Serves:** MO-5
 - **Prompt:** "Add an asynchronous, read-only audit export."
 - **File:** CREATE `app/api/compliance.py`, `app/audit/export.py`
-- **Function:** `create_export()`, `build_export()`
-- **Details:** Filter by card, actor and date range. Include chain hashes and a manifest with the record count. The download link expires in 15 minutes. Audit the export itself.
+- **Function:** `create_export()`, `get_export()`, `build_export()`
+- **Details:** Filter by card, actor and date range. Include chain hashes and a manifest with the record count. `create_export()` returns `202`. `get_export()` returns the status and, when ready, a download link. The link expires in 15 minutes. Audit the export itself.
 - **Edge cases:** EC-35, EC-36
 - **Acceptance criteria:**
   - [ ] 100 000 records export in 5 minutes or less.
@@ -648,9 +664,9 @@ Do the tasks in this order. A task is complete only when each acceptance criteri
 
 - **Serves:** MO-4, MO-6
 - **Prompt:** "Add log redaction, retention jobs and GDPR erasure."
-- **File:** CREATE `app/privacy/logging.py`, `app/privacy/erasure.py`, `app/jobs/retention.py`, `docs/data-inventory.md`
-- **Function:** `redact()`, `erase_subject()`, `purge_expired()`
-- **Details:** Use an allow list of log fields. Follow NFR-8 to NFR-11 and NFR-16. Erasure needs no open card.
+- **File:** CREATE `app/privacy/logging.py`, `app/privacy/erasure.py`, `app/api/privacy.py`, `app/jobs/retention.py`, `docs/data-inventory.md`
+- **Function:** `redact()`, `request_erasure()`, `erase_subject()`, `purge_expired()`
+- **Details:** Use an allow list of log fields. Follow NFR-8 to NFR-11 and NFR-16. Return `201` with the `ErasureRequest` decision. If the user has an open card, set `REJECTED` with reason `OPEN_CARD`. Else erase, set `COMPLETED` and list the kept categories.
 - **Edge cases:** EC-41
 - **Acceptance criteria:**
   - [ ] A test PAN in each input never appears in logs.
@@ -658,7 +674,35 @@ Do the tasks in this order. A task is complete only when each acceptance criteri
   - [ ] Records inside the legal retention period stay.
   - [ ] The data inventory lists each personal field, its purpose and its retention.
 
-### T-24 — Verification suite, runbook and compliance checklist
+### T-24 — Cardholder notifications
+
+- **Serves:** MO-1, MO-2, MO-3
+- **Prompt:** "Notify the cardholder after confirmed card changes."
+- **File:** CREATE `app/notifications/notifier.py`
+- **Function:** `enqueue_notification()`, `deliver()`
+- **Details:** Follow IN-21 and IN-22. Write the `Notification` in the same transaction as the confirmation. Send it after the commit. Retry with backoff for 24 hours, then mark it `FAILED`.
+- **Edge cases:** EC-42
+- **Acceptance criteria:**
+  - [ ] Each event in IN-21 creates one notification.
+  - [ ] An unconfirmed change creates no notification.
+  - [ ] A notification service outage does not block or undo a card action.
+  - [ ] A `FRAUD` hold message contains no rule or reason.
+
+### T-25 — Ops alert handling
+
+- **Serves:** MO-5, MO-6
+- **Prompt:** "Add alert list, assignment and resolution for ops agents."
+- **File:** UPDATE `app/api/ops.py`, `app/risk/alerts.py`
+- **Function:** `list_alerts()`, `assign_alert()`, `resolve_alert()`
+- **Details:** Status goes `OPEN` → `ASSIGNED` → `RESOLVED`. Show `HIGH` priority first. Assignment and resolution need `expected_version`. Resolution needs one code: `CONFIRMED_FRAUD`, `FALSE_POSITIVE` or `NO_ACTION`. Resolution does not change a card.
+- **Edge cases:** EC-43
+- **Acceptance criteria:**
+  - [ ] Two parallel assignments give one assignee and one `409 version_conflict`.
+  - [ ] Resolution without a code returns `400`.
+  - [ ] Each assignment and resolution writes an audit record.
+  - [ ] Only an ops agent can use these routes.
+
+### T-26 — Verification suite, runbook and compliance checklist
 
 - **Serves:** MO-1 to MO-6
 - **Prompt:** "Create the test suites, fixtures, runbook and compliance checklist from section 9."
@@ -681,7 +725,7 @@ Do the tasks in this order. A task is complete only when each acceptance criteri
 | ID | Case | User-visible result | Audit and compliance effect | Task |
 |---|---|---|---|---|
 | EC-01 | Freeze is not confirmed | "Freeze pending. The card can still pay." Support contact shown. | Request, each attempt and alert recorded | T-06, T-09 |
-| EC-02 | Unfreeze or limit increase times out | Pending, then the confirmed result or "not changed" | Query result and expiry recorded | T-06, T-10, T-12 |
+| EC-02 | Unfreeze or limit increase times out | Pending, then the confirmed result or "not changed"; the hold or old limits stay | Query result and expiry recorded | T-06, T-10, T-12 |
 | EC-03 | Close is not confirmed | "Close pending" | Retries and alert recorded | T-06, T-11 |
 | EC-06 | Processor creates the card but the response is lost | Card stays `PENDING`, then `ACTIVE` | One card only; query result recorded | T-06, T-07 |
 
@@ -702,7 +746,7 @@ Do the tasks in this order. A task is complete only when each acceptance criteri
 | ID | Case | User-visible result | Audit and compliance effect | Task |
 |---|---|---|---|---|
 | EC-09 | No cards or no transactions | Empty list, not an error | Read of own data is not audited | T-08, T-15 |
-| EC-10 | Limit is negative, zero, a decimal, too large or not EUR | `400` or `422` with the field name | No change | T-01, T-12 |
+| EC-10 | Limit is negative, zero, a decimal, too large or not EUR | Decimal: `400`. Too large: `422 limit_above_maximum`. Others: `422 limit_invalid`. All name the field | No change | T-01, T-12 |
 | EC-14 | User unfreezes while a bank or fraud hold exists | "Card stays frozen. Contact support." | Remaining holds recorded; no fraud detail disclosed | T-10 |
 | EC-15 | Settlement or refund arrives for a closed card | Transaction appears in the history | Recorded; card stays `CLOSED` | T-11 |
 | EC-16 | Stale limit screen | `409 version_conflict`; reload | No change | T-12 |
@@ -752,6 +796,13 @@ Do the tasks in this order. A task is complete only when each acceptance criteri
 | EC-40 | Rate limit store fails | Freeze and close work; other writes get `503` | Degraded mode recorded | T-22 |
 | EC-41 | Erasure request with an open card or retention duty | Told what stays and why | Request and decision recorded | T-23 |
 
+### Notifications and alert handling
+
+| ID | Case | User-visible result | Audit and compliance effect | Task |
+|---|---|---|---|---|
+| EC-42 | Notification service fails | Card action succeeds; the message arrives late or not at all | Failure recorded; ops metric | T-24 |
+| EC-43 | Two agents handle one alert at the same time | One succeeds; the other gets `409 version_conflict` | Both attempts recorded | T-25 |
+
 ---
 
 ## 9. Verification
@@ -764,7 +815,7 @@ Do the tasks in this order. A task is complete only when each acceptance criteri
 | Integration (real PostgreSQL) | Transactions, locks, idempotency, outbox, audit rollback | Each commit |
 | Contract | Processor requests, responses and webhook signatures against the sandbox | Daily and before release |
 | End-to-end | Main user and ops journeys with the processor fake | Before release |
-| Concurrency | EC-04, EC-08, EC-12, EC-13 with parallel requests, 100 repetitions | Each commit |
+| Concurrency | EC-04, EC-08, EC-12, EC-13, EC-43 with parallel requests, 100 repetitions | Each commit |
 | Security | Authorization matrix for each role and route; PAN scan of logs and database | Each commit |
 | Performance | Budgets in section 3.5 at peak load for 30 minutes | Before release |
 
@@ -793,12 +844,12 @@ Do the tasks in this order. A task is complete only when each acceptance criteri
 
 | Objective | Tasks | Edge cases | Verification | Review |
 |---|---|---|---|---|
-| MO-1 | T-02, T-04 to T-07, T-13, T-14, T-24 | EC-06 to EC-08, EC-20, EC-21 | Unit, integration, contract, concurrency | CR-2 |
-| MO-2 | T-04 to T-06, T-08 to T-11, T-14, T-20, T-24 | EC-01 to EC-03, EC-11 to EC-15, EC-37 | Concurrency, end-to-end, performance (NFR-23) | CR-5 |
-| MO-3 | T-01, T-05, T-06, T-12, T-20, T-24 | EC-02, EC-04, EC-10, EC-16 | Unit boundaries, contract | CR-5 |
-| MO-4 | T-01, T-08, T-14 to T-16, T-23, T-24 | EC-09, EC-22 to EC-23, EC-25 to EC-30 | Security scan, performance (NFR-21, NFR-24) | CR-1, CR-6 |
-| MO-5 | T-02 to T-04, T-17 to T-19, T-24 | EC-24, EC-31 to EC-36 | Authorization matrix, integration | CR-2, CR-3 |
-| MO-6 | T-03, T-20 to T-24 | EC-35, EC-37 to EC-41 | Seeded differences, threshold tests, chain test | CR-1, CR-4, CR-5 |
+| MO-1 | T-02, T-04 to T-07, T-13, T-14, T-24, T-26 | EC-06 to EC-08, EC-20, EC-21, EC-42 | Unit, integration, contract, concurrency | CR-2 |
+| MO-2 | T-04 to T-06, T-08 to T-11, T-14, T-20, T-24, T-26 | EC-01 to EC-03, EC-11 to EC-15, EC-37, EC-42 | Concurrency, end-to-end, performance (NFR-23) | CR-5 |
+| MO-3 | T-01, T-05, T-06, T-12, T-20, T-24, T-26 | EC-02, EC-04, EC-10, EC-16, EC-42 | Unit boundaries, contract | CR-5 |
+| MO-4 | T-01, T-08, T-14 to T-16, T-23, T-26 | EC-09, EC-22 to EC-23, EC-25 to EC-30 | Security scan, performance (NFR-21, NFR-24) | CR-1, CR-6 |
+| MO-5 | T-02 to T-04, T-17 to T-19, T-25, T-26 | EC-24, EC-31 to EC-36, EC-43 | Authorization matrix, integration | CR-2, CR-3 |
+| MO-6 | T-03, T-20 to T-23, T-25, T-26 | EC-35, EC-37 to EC-41, EC-43 | Seeded differences, threshold tests, chain test | CR-1, CR-4, CR-5 |
 
 ---
 

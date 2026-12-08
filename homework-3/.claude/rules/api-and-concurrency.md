@@ -2,7 +2,7 @@
 
 ## Writes
 
-- Each write accepts an `Idempotency-Key`.
+- Each user or staff write needs an `Idempotency-Key`. Without it, return `400`.
 - Lock the card row (`SELECT ... FOR UPDATE`) before a state change.
 - Check `expected_version` for unfreeze and limit changes.
 - Do not check `expected_version` for freeze and close.
