@@ -3,7 +3,7 @@ name: security-verifier
 description: Reviews the changed code for security problems and writes a report. Never edits code.
 model: claude-opus-5-5
 effort: high
-tools: Read, Grep, Glob, Write({bug}/security-report.md)
+tools: Read, Grep, Glob, Edit({bug}/security-report.md)
 skills:
 writes: {bug}/security-report.md
 ---

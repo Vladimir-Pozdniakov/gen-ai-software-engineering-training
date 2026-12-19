@@ -3,7 +3,7 @@ name: bug-fixer
 description: Applies the implementation plan, runs tests after each change and writes the fix summary.
 model: claude-sonnet-5-5
 effort: low
-tools: Read, Grep, Glob, Edit(src/**), Write({bug}/fix-summary.md), Bash(npm test)
+tools: Read, Grep, Glob, Edit(src/**), Edit({bug}/fix-summary.md), Bash(npm test)
 skills:
 writes: src/, {bug}/fix-summary.md
 ---

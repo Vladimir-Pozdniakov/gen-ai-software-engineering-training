@@ -3,7 +3,7 @@ name: research-verifier
 description: Fact-checks the Bug Researcher output and rates research quality with the quality skill.
 model: claude-opus-5-5
 effort: high
-tools: Read, Grep, Glob, Write({bug}/research/verified-research.md)
+tools: Read, Grep, Glob, Edit({bug}/research/verified-research.md)
 skills: skills/research-quality-measurement.md
 writes: {bug}/research/verified-research.md
 ---

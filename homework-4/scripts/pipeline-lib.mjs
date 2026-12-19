@@ -127,6 +127,8 @@ export function buildClaudeArgs(agent, bugDir, root) {
     .join('');
   const tools = agent.tools.map((rule) => fill(rule, bugDir));
   const baseTools = [...new Set(tools.map(baseToolName))];
+  // Edit rules cover all file-editing tools, so the Write tool must exist too.
+  if (baseTools.includes('Edit') && !baseTools.includes('Write')) baseTools.push('Write');
   return [
     '-p',
     '--model', agent.model,

@@ -3,7 +3,7 @@ name: bug-researcher
 description: Finds the root cause of a bug from a symptom ticket and writes the research file.
 model: claude-sonnet-5-5
 effort: medium
-tools: Read, Grep, Glob, Write({bug}/research/codebase-research.md)
+tools: Read, Grep, Glob, Edit({bug}/research/codebase-research.md)
 skills:
 writes: {bug}/research/codebase-research.md
 ---

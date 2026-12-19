@@ -3,7 +3,7 @@ name: unit-test-generator
 description: Writes FIRST-compliant unit tests for the changed code, runs them and writes the test report.
 model: claude-haiku-5-5
 effort: low
-tools: Read, Grep, Glob, Edit(tests/**), Write(tests/**), Write({bug}/test-report.md), Bash(npm test)
+tools: Read, Grep, Glob, Edit(tests/**), Edit(tests/**), Edit({bug}/test-report.md), Bash(npm test)
 skills: skills/unit-tests-FIRST.md
 writes: tests/, {bug}/test-report.md
 ---

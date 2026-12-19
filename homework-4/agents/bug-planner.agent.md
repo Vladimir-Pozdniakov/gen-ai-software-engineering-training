@@ -3,7 +3,7 @@ name: bug-planner
 description: Turns verified research into an implementation plan that the Bug Fixer can apply.
 model: claude-sonnet-5-5
 effort: medium
-tools: Read, Grep, Glob, Write({bug}/implementation-plan.md)
+tools: Read, Grep, Glob, Edit({bug}/implementation-plan.md)
 skills: skills/research-quality-measurement.md
 writes: {bug}/implementation-plan.md
 ---
