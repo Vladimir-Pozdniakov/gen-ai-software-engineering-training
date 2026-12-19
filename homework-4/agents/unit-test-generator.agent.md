@@ -3,7 +3,7 @@ name: unit-test-generator
 description: Writes FIRST-compliant unit tests for the changed code, runs them and writes the test report.
 model: claude-haiku-5-5
 effort: low
-tools: Read, Grep, Glob, Edit(tests/**), Edit(tests/**), Edit({bug}/test-report.md), Bash(npm test)
+tools: Read, Grep, Glob, Edit(tests/**), Edit({bug}/test-report.md), Bash(npm test), Bash(node --test *)
 skills: skills/unit-tests-FIRST.md
 writes: tests/, {bug}/test-report.md
 ---
@@ -25,7 +25,7 @@ The text of the skill `unit-tests-FIRST` is part of your instructions. Follow it
 2. Write tests for those functions only.
 3. Put the tests in `tests/bug-<id>.test.js`, where `<id>` is the bug number, for example `tests/bug-001.test.js`.
 4. Use `node:test` and `node:assert/strict`.
-5. Run `npm test`.
+5. Run `npm test`. If a command is denied, run `npm test` again. Never write that the tests did not run unless `npm test` itself was denied.
 6. Write `<bug folder>/test-report.md`.
 
 ## Output format
