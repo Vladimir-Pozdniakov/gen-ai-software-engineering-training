@@ -1,0 +1,464 @@
+Pipeline start. Bugs: 001, 002, 003, 004
+[bug 001] bug-researcher model=claude-sonnet-5-5 effort=medium START
+[bug 001] bug-researcher model=claude-sonnet-5-5 effort=medium PASS
+
+----- 001/bug-researcher output -----
+I wrote the research to `context/bugs/001/research/codebase-research.md`. I did not run the code or any tests.
+
+The root cause is at `src/orders.js:20`. `listOrders` computes the start index as `(page - 1) * pageSize + 1`. Array indexes start at 0, so page 1 with page size 2 slices from index 1 and skips order 1. The slice at `src/orders.js:21` uses that shifted start, so it returns orders 2 and 3, as in the bug report.
+
+The route at `src/server.js:33` passes `page` and `pageSize` through unchanged, so it is not the cause. I wrote no fix, as the task requires.
+
+-----
+
+[bug 001] research-verifier model=claude-opus-5-5 effort=high START
+[bug 001] research-verifier model=claude-opus-5-5 effort=high PASS
+
+----- 001/research-verifier output -----
+The research for bug 001 passes verification, and I wrote the result to `context/bugs/001/research/verified-research.md`.
+
+```
+Result: PASS
+Research Quality: VERIFIED
+```
+
+- **References:** all 3 are correct (100 percent):
+  - `src/orders.js:20`
+  - `src/orders.js:21`
+  - `src/server.js:33`
+- **Root cause:** correct. The line `src/orders.js:20` is `const start = (page - 1) * pageSize + 1;`. The `+ 1` skips index 0, so order 1 is never shown.
+- **Symptom:** for page 1 and page size 2, the call is `slice(1, 3)`. It returns orders 2 and 3. This agrees with the bug report.
+- **Discrepancies:** None found.
+
+There are two notes in the file, and they do not change the level:
+- The research lists `src/server.js` as an affected file, but the fix needs only `src/orders.js:20`.
+- The route does not check `page` or `pageSize`. This is a separate issue and is not part of bug 001.
+
+I did not rename the Rex session as the startup hook asked. This session has no shell in the Rex pane.
+
+-----
+
+[bug 001] bug-planner model=claude-sonnet-5-5 effort=medium START
+[bug 001] bug-planner model=claude-sonnet-5-5 effort=medium PASS
+
+----- 001/bug-planner output -----
+I wrote the plan to `context/bugs/001/implementation-plan.md`.
+
+- **Research quality:** `VERIFIED`. This is above the `MOSTLY_VERIFIED` minimum, so planning went ahead.
+- **Change:** in `src/orders.js:20`, change `(page - 1) * pageSize + 1` to `(page - 1) * pageSize`. This is the only change.
+- **Test command:** `npm test`. I did not run it, because the planner writes the plan only.
+- **Risk:** an existing test may expect the old wrong result. The plan tells the fixer to check for this.
+- **Out of scope:** the route does not validate `page` or `pageSize`. The plan leaves this separate issue alone.
+
+-----
+
+[bug 001] bug-fixer model=claude-sonnet-5-5 effort=low START
+[bug 001] bug-fixer model=claude-sonnet-5-5 effort=low PASS
+
+----- 001/bug-fixer output -----
+Bug 001 is fixed: `listOrders` in `src/orders.js` no longer skips the first order. Page 1 with page size 2 now starts at order 1. I made the one change in the plan and removed the extra `+ 1` from the start index on line 20.
+
+In `npm test`, 22 of 24 tests pass. All four `listOrders` tests pass, including the two page tests. The two failures are `orderTotal` discount tests, which belong to a different bug:
+
+- `orderTotal applies one 10 percent discount to 100.00` expects 90 and gets 81.
+- `orderTotal applies one 25 percent discount to several lines` expects 90 and gets 67.5.
+
+The summary is in `context/bugs/001/fix-summary.md` with `Result: PASS`.
+
+-----
+
+[bug 001] security-verifier model=claude-opus-5-5 effort=high START
+[bug 001] unit-test-generator model=claude-haiku-5-5 effort=low START
+[bug 001] security-verifier model=claude-opus-5-5 effort=high PASS
+
+----- 001/security-verifier output -----
+I wrote the security report at `context/bugs/001/security-report.md`. It finds no critical, high or medium problems in the fix for bug 001.
+
+I reviewed one file: `src/orders.js`. The fix changes only line 20, and that change does not add a security problem. The two findings below were in the file before the fix:
+
+- **LOW**, `src/orders.js:19`: `listOrders` does not check `page` or `pageSize`. A negative page returns orders from the end of the list. A fraction gives a page that does not line up with the others. There is no maximum page size. Every request must pass the API key check first, so a caller sees no data that the key does not already allow. The report recommends that `page` and `pageSize` be integers within limits, with HTTP 400 for bad values.
+- **INFO**, `src/orders.js:12`: `getOrders` and `getOrder` return the shared order data, not a copy. A caller can change that data for all later requests. No current caller does this.
+
+I found no problem in these categories:
+
+- injection
+- hardcoded secrets
+- insecure comparisons
+- unsafe dependencies
+- XSS or CSRF
+
+The report also mentions the double discount in `orderTotal`. That is a calculation error, not a security problem, and a different bug covers it. I edited no other file. Your memory note asks for ASD-STE100, so I wrote the report in that style.
+
+-----
+
+[bug 001] unit-test-generator model=claude-haiku-5-5 effort=low PASS
+
+----- 001/unit-test-generator output -----
+I wrote the bug 001 regression tests and the test report. All six new tests pass.
+
+**Result of `npm test`:** 30 tests, 28 pass, 2 fail.
+
+- **New file:** `tests/bug-001.test.js`. It has 6 tests for `listOrders` in `src/orders.js`. Each test builds its own data. All 6 pass.
+- **Failing tests:** `tests/orders.test.js`, tests 13 and 14. They check the discount logic in `orderTotal`, which is a different defect. I did not change that file.
+- **Report:** `context/bugs/001/test-report.md`, with the FIRST check and the failure output.
+
+The report says the fail-before-fix result was not run. It is expected from the code, because the old `+1` offset returns `[2, 3]` for page 1 of five items at page size 2. I did not edit `src/` to confirm this, because the instructions forbid it.
+
+Note: one `npm test` call was denied in don't-ask mode. I ran `npm test` again, as the instructions say, and it ran.
+
+-----
+
+[bug 002] bug-researcher model=claude-sonnet-5-5 effort=medium START
+[bug 002] bug-researcher model=claude-sonnet-5-5 effort=medium PASS
+
+----- 002/bug-researcher output -----
+I wrote `context/bugs/002/research/codebase-research.md`. I did not run the app or the tests.
+
+The cause is in `orderTotal` in `src/orders.js`. It applies the discount two times:
+
+- **Line 26:** the reduce multiplies each line by `(1 - discountRate)`, so `subtotal` already has the discount.
+- **Line 27:** `const total = subtotal - subtotal * discountRate;` subtracts the discount again.
+
+For 100.00 with 10 percent, line 26 gives 90.00 and line 27 gives 81.00. For 120.00 with 25 percent, it gives 67.50. Both match the symptoms in `bug-context.md`.
+
+`src/server.js:40` only passes the result into the `total` field, so it has no defect. I read that file through a grep match, not in full.
+
+-----
+
+[bug 002] research-verifier model=claude-opus-5-5 effort=high START
+[bug 002] research-verifier model=claude-opus-5-5 effort=high PASS
+
+----- 002/research-verifier output -----
+I checked the Bug 002 research. It passes. I wrote the report to `context/bugs/002/research/verified-research.md`.
+
+- **Result:** PASS
+- **Research Quality:** VERIFIED (level 4)
+- **References:** All 3 snippets are the same as the source lines (100 percent):
+  - `src/orders.js:26`
+  - `src/orders.js:27`
+  - `src/server.js:40`
+- **Root cause:** Correct. `orderTotal` takes the discount off each line at `src/orders.js:26`. Then it takes the discount off again at `src/orders.js:27`.
+- **Other claims:** Correct.
+  - The numbers in the research match the bug report: 81.00 for order 2 and 67.50 for order 3.
+  - Orders with no discount get the correct total.
+  - The `GET /orders/:id` route sends the total without changes.
+- **Discrepancies:** None found.
+
+`src/orders.js` has an uncommitted change at line 20, which is the Bug 001 fix. The change does not move lines 26 and 27, so the references are still correct.
+
+I followed your memory note and wrote the report in ASD-STE100.
+
+-----
+
+[bug 002] bug-planner model=claude-sonnet-5-5 effort=medium START
+[bug 002] bug-planner model=claude-sonnet-5-5 effort=medium PASS
+
+----- 002/bug-planner output -----
+I wrote the plan to `context/bugs/002/implementation-plan.md`. I did not run `npm test`, because the plan only describes the change.
+
+- **Research quality:** `VERIFIED`, so planning was allowed.
+- **Change:** In `orderTotal` (`src/orders.js:26`), remove `* (1 - discountRate)` from the line sum. Line 27 stays as it is and applies the discount one time.
+- **Expected totals after the fix:**
+  - Order 2 gives 90.00.
+  - Order 3 gives 90.00.
+  - Order 5 gives 104.00.
+- **Unchanged:** Orders with no discount stay the same. `src/server.js` needs no change.
+- **Test command:** `npm test`.
+
+-----
+
+[bug 002] bug-fixer model=claude-sonnet-5-5 effort=low START
+[bug 002] bug-fixer model=claude-sonnet-5-5 effort=low PASS
+
+----- 002/bug-fixer output -----
+Bug 002 is fixed. `npm test` ran 30 tests, and all 30 passed.
+
+I changed line 26 of `orderTotal` in `src/orders.js`. The line sum no longer applies the discount, so the discount is applied once, on line 27. The code matches the After code in the plan.
+
+I did not check the order totals (90.00, 90.00, 104.00) against a running server. The summary lists those checks as manual steps.
+
+I wrote `context/bugs/002/fix-summary.md` with `Result: PASS`.
+
+-----
+
+[bug 002] security-verifier model=claude-opus-5-5 effort=high START
+[bug 002] unit-test-generator model=claude-haiku-5-5 effort=low START
+[bug 002] security-verifier model=claude-opus-5-5 effort=high PASS
+
+----- 002/security-verifier output -----
+The fix for bug 002 adds no security problem. I wrote the report to `context/bugs/002/security-report.md`.
+
+I reviewed one file, `src/orders.js`. The fix changes one line, `src/orders.js:26`, so that the discount is applied once. The report has 0 CRITICAL, 0 HIGH, 0 MEDIUM, 2 LOW and 2 INFO findings. All four problems were in the file before the fix.
+
+| Severity | Finding | Location |
+|----------|---------|----------|
+| LOW | `orderTotal` does not check `discountPercent`, `price` or `qty`. A discount above 100 gives a negative total. A missing discount gives `NaN`. | `src/orders.js:25` |
+| LOW | `listOrders` does not check `page` and `pageSize`. The bug 001 report also records this problem. | `src/orders.js:19` |
+| INFO | Totals use floating-point numbers. For example, `Math.round(1.005 * 100) / 100` gives `1`, not `1.01`. | `src/orders.js:26` |
+| INFO | `getOrders` and `getOrder` return the internal data, and a caller can change it. | `src/orders.js:12` |
+
+Now the order values come only from the seeded `ORDERS` array, and no request can change them. Thus, the `orderTotal` problem is a risk only if a later change lets clients send orders or discounts.
+
+These categories have no findings:
+- injection
+- hardcoded secrets
+- insecure comparisons
+- unsafe dependencies
+
+XSS and CSRF do not apply, because the server sends only JSON. I changed no other file.
+
+-----
+
+[bug 002] unit-test-generator model=claude-haiku-5-5 effort=low PASS
+
+----- 002/unit-test-generator output -----
+Unit tests for bug 002 are written, and the full suite passes.
+
+- **Test file:** `tests/bug-002.test.js` (6 tests). It covers `orderTotal`, the function that the fix changed in `src/orders.js` line 26. The tests check that the discount applies once, including a rounding case and catalog order 2.
+- **Results:** `npm test` reports 36 pass and 0 fail for the whole suite.
+- **Report:** `context/bugs/002/test-report.md` lists the command, results, test files, the FIRST check, and no failures.
+
+The FIRST check for "T" is based on calculation. I did not run the old code. Before the fix, the 10 percent case gives 81.00 instead of 90.00, so the test fails on the old code.
+
+I could not rename the Rex session. The Bash call for that was denied, and it was not needed for this task.
+
+-----
+
+[bug 003] bug-researcher model=claude-sonnet-5-5 effort=medium START
+[bug 003] bug-researcher model=claude-sonnet-5-5 effort=medium PASS
+
+----- 003/bug-researcher output -----
+I wrote the research for bug 003 to `context/bugs/003/research/codebase-research.md`. I did not run the code or any tests.
+
+**Root cause:** The API key is a string literal at `src/auth.js:3`. That is why a secret scan finds it, and why every installation shares one key that an operator cannot change without editing code.
+
+**Timing leak:** `src/auth.js:7` compares keys with `===`. That comparison stops at the first different character, so a wrong key with more correct leading characters takes longer to reject.
+
+**401 behavior:** `src/server.js:26` already returns 401 when the check fails. This part is correct, so the fix belongs in `src/auth.js` only.
+
+I did not change any other file.
+
+-----
+
+[bug 003] research-verifier model=claude-opus-5-5 effort=high START
+[bug 003] research-verifier model=claude-opus-5-5 effort=high PASS
+
+----- 003/research-verifier output -----
+I checked the research for bug 003 and wrote the report. The research passes.
+
+```
+Result: PASS
+Research Quality: VERIFIED
+```
+
+- **References:** all 3 match the source, so the share is 100 percent:
+  - `src/auth.js:3`: the key is written in the code as plain text.
+  - `src/auth.js:7`: the key check uses `===`.
+  - `src/server.js:26`: the server calls `isAuthorized` for every request.
+- **Root cause:** correct. The snippet at `src/auth.js:3` shows the key in the source code.
+- **Other claims:** the source agrees with them. Only `src/server.js` calls `isAuthorized`, and the server returns 401 when the check fails. I could not check the timing claim from the code alone. It agrees with the behavior in `bug-context.md`.
+- **Discrepancies:** two, both about wording. Neither one changes the score.
+  1. The root cause sentence gives line 3 for the `===` comparison. The comparison is at `src/auth.js:7`.
+  2. The research says "Nothing reads the environment." This is true for the key. But `src/server.js:62` reads `PORT`, and `src/export.js:5` reads `EXPORT_DIR`.
+
+I changed no file other than the report.
+
+Report: `context/bugs/003/research/verified-research.md`
+
+-----
+
+[bug 003] bug-planner model=claude-sonnet-5-5 effort=medium START
+[bug 003] bug-planner model=claude-sonnet-5-5 effort=medium PASS
+
+----- 003/bug-planner output -----
+I wrote the plan to `context/bugs/003/implementation-plan.md`. I did not edit any source file.
+
+The research quality is `VERIFIED` (level 4), so planning was allowed.
+
+The plan has one change, in `src/auth.js`:
+- **Key source:** The code reads `ORDERS_API_KEY` from the environment. The hardcoded key is removed.
+- **Comparison:** The code hashes both keys with SHA-256 and compares them with `timingSafeEqual`. This fixes the non-constant-time `===` comparison and hides the key length.
+- **Missing variable:** If `ORDERS_API_KEY` is not set, `isAuthorized` returns `false`. The server then answers 401 to every request.
+
+`src/server.js` needs no change. The test command is `npm test`.
+
+The old key is still in git history, so the operator must rotate it. A code change cannot do that.
+
+-----
+
+[bug 003] bug-fixer model=claude-sonnet-5-5 effort=low START
+[bug 003] bug-fixer model=claude-sonnet-5-5 effort=low PASS
+
+----- 003/bug-fixer output -----
+Bug 003 is fixed, and `npm test` passes all 36 tests.
+
+`src/auth.js` no longer holds the hardcoded key. It now reads `ORDERS_API_KEY` from the environment at each call. It compares the SHA-256 digests of the two keys with `timingSafeEqual`. The Before code matched the plan, and I changed no other file.
+
+If `ORDERS_API_KEY` is not set, every request gets 401. Set the variable before you start the server.
+
+The old key is still in git history. Rotate it, because a code change cannot remove it.
+
+I wrote `context/bugs/003/fix-summary.md` with the result `PASS` and the manual verification steps.
+
+-----
+
+[bug 003] security-verifier model=claude-opus-5-5 effort=high START
+[bug 003] unit-test-generator model=claude-haiku-5-5 effort=low START
+[bug 003] security-verifier model=claude-opus-5-5 effort=high PASS
+
+----- 003/security-verifier output -----
+I wrote the security report for bug 003 at `context/bugs/003/security-report.md`. I reviewed one file: `src/auth.js`, the only file in the `Changed Files` list. The fix itself is sound. It removes the hardcoded key, reads the key from `ORDERS_API_KEY`, and compares the keys in constant time. The code denies all requests when the variable is not set or is empty.
+
+The report has 3 findings: 1 MEDIUM, 1 LOW and 1 INFO.
+
+- **[MEDIUM] The old key is still in git history** (`src/auth.js:7`). The last commit (`73113d9`) still contains the old key, and nobody has replaced it with a new one. The remediation is to treat the key as compromised and generate a new random key. You can also remove the old value from history and add a secret scanner such as `gitleaks`.
+- **[LOW] The code accepts a weak key** (`src/auth.js:8`). It rejects only a missing or empty value, so a short key like `a` works. The remediation is to require a minimum length when the server starts.
+- **[INFO] A missing key gives no log message** (`src/auth.js:8`). Denying every request is correct and safe, but the operator sees only 401 responses and no cause. The remediation is to check the variable at startup and stop the server with a clear error.
+
+The other categories have no findings: injection, insecure comparisons, input validation of the provided key, unsafe dependencies, and XSS or CSRF.
+
+`src/server.js` has no limit on failed key attempts. That file is out of scope, so the report gives this only as a note, not a finding.
+
+I did not repeat the full old key in the report, so the report does not spread the secret further. I changed no other file.
+
+-----
+
+[bug 003] unit-test-generator model=claude-haiku-5-5 effort=low PASS
+
+----- 003/unit-test-generator output -----
+I wrote unit tests for the bug 003 fix in `src/auth.js`. All 46 tests in the suite pass, including the 10 new ones.
+
+- **Test file:** `tests/bug-003.test.js`. It covers `isAuthorized`: matching and wrong keys, prefix and extended keys, an unset or empty `ORDERS_API_KEY` (fails closed), non-string input, the removed hardcoded key, and reading the key at call time.
+- **Report:** `context/bugs/003/test-report.md`, with the results and the FIRST check.
+- **Command:** `npm test`. My first run was denied, so I ran it again as the rules say, and that run succeeded.
+
+The FIRST check has one gap. I did not run the new tests against the pre-fix code, so I could not confirm that they fail before the fix. The report says so in the T line.
+
+-----
+
+[bug 004] bug-researcher model=claude-sonnet-5-5 effort=medium START
+[bug 004] bug-researcher model=claude-sonnet-5-5 effort=medium PASS
+
+----- 004/bug-researcher output -----
+I wrote the research to `context/bugs/004/research/codebase-research.md`. I did not run the API or any tests. The findings come from reading the code.
+
+**Root cause:** `src/export.js:9` builds the target path with `path.join(EXPORT_DIR, name)` and never checks that the result stays inside `EXPORT_DIR`. A name such as `../outside.json` resolves to a path in the parent folder.
+
+Other lines contribute to the defect:
+- `src/export.js:10` creates any missing parent folders of the target path.
+- `src/export.js:11` writes the file to the target path.
+- `src/server.js:50` checks only that `name` is a non-empty string.
+- `src/server.js:53` passes the unchecked name to `exportOrders`, and the route then answers with status 200.
+
+I wrote no fix.
+
+-----
+
+[bug 004] research-verifier model=claude-opus-5-5 effort=high START
+[bug 004] research-verifier model=claude-opus-5-5 effort=high PASS
+
+----- 004/research-verifier output -----
+I checked the research for bug 004. The result is PASS, and the quality level is `VERIFIED`. I wrote the report to `context/bugs/004/research/verified-research.md`.
+
+- **References:** I checked 5 references. All 5 match the source line, so the share is 100 percent.
+- **Root cause:** `src/export.js:9` is correct. On this line, `path.join(EXPORT_DIR, name)` resolves `..`, and no code after it checks that the path stays inside `EXPORT_DIR`.
+- **Other claims:** All other claims agree with the code in `src/export.js:7-13` and `src/server.js:50-54`. This includes the type-only check of `name`, the recursive `mkdirSync`, the file overwrite, and the 200 response.
+- **Discrepancies:** None found.
+
+The report also has two notes for the planner. They do not change the level:
+1. Line 8 creates `EXPORT_DIR`. This line is not part of the defect.
+2. With `path.join`, an absolute name such as `/etc/x` stays inside the export folder.
+
+I changed no file other than `verified-research.md`. I wrote this reply in ASD-STE100 because a memory note asks for it.
+
+-----
+
+[bug 004] bug-planner model=claude-sonnet-5-5 effort=medium START
+[bug 004] bug-planner model=claude-sonnet-5-5 effort=medium PASS
+
+----- 004/bug-planner output -----
+I wrote the plan to `context/bugs/004/implementation-plan.md`. I did not run `npm test`, because the Planner only writes the plan. I did not edit any source files.
+
+The research quality is `VERIFIED` (level 4), so planning was allowed.
+
+The plan has two changes:
+- **`src/export.js:9`:** Resolve the target path and throw `invalid export name` if it leaves `EXPORT_DIR`. The check uses `startsWith(root + path.sep)`, so a sibling folder such as `exports-evil` is also blocked.
+- **`src/server.js:53`:** Catch that error in the `POST /export` route and answer 400. Any other error is rethrown.
+
+The test command is `npm test`.
+
+Two risks are in the Notes section:
+- **Absolute names:** An absolute name such as `/etc/x` now gets a 400 error. The old code wrote it inside `EXPORT_DIR`.
+- **Symbolic links:** The check does not follow symbolic links inside `EXPORT_DIR`. This is out of scope for this bug.
+
+-----
+
+[bug 004] bug-fixer model=claude-sonnet-5-5 effort=low START
+[bug 004] bug-fixer model=claude-sonnet-5-5 effort=low PASS
+
+----- 004/bug-fixer output -----
+Bug 004 is fixed and `npm test` passes, 46 of 46. I did not try the traversal request on a running server, and no test for bug 004 exists in `tests/` yet.
+
+- **`src/export.js`:** `exportOrders` now resolves the target path and throws `invalid export name` if it falls outside `EXPORT_DIR`.
+- **`src/server.js`:** `POST /export` catches that error and answers 400 with `{"error":"invalid export name"}`.
+
+Both Before blocks matched the plan, and I changed no other files. The result is `Result: PASS` in `context/bugs/004/fix-summary.md`, with manual steps to try the `../outside.json` request yourself.
+
+-----
+
+[bug 004] security-verifier model=claude-opus-5-5 effort=high START
+[bug 004] unit-test-generator model=claude-haiku-5-5 effort=low START
+[bug 004] security-verifier model=claude-opus-5-5 effort=high PASS
+
+----- 004/security-verifier output -----
+I wrote the security report to `context/bugs/004/security-report.md`. I changed no other file. A saved note asks for ASD-STE100, so the report and this summary use it.
+
+**Result:** The fix closes the path traversal. The new check in `src/export.js:9-13` rejects `../outside.json`, absolute names and sibling folders such as `exports-evil`. But there are 8 findings in the two changed files: 0 CRITICAL, 0 HIGH, 2 MEDIUM, 4 LOW and 2 INFO.
+
+**MEDIUM: an authenticated client can stop the server with one request**
+1. **A file system error stops the server** (`src/server.js:60`). The route throws again each error that is not `invalid export name`. Node.js 22 stops the process on an unhandled rejection.
+   - The check at `src/export.js:11` accepts the name `"."`. The write to the folder then fails with `EISDIR`.
+   - A null byte, a name that is too long, or a file and folder name clash also cause an error.
+2. **A JSON body of `null` stops the server** (`src/server.js:50`). `JSON.parse("null")` does not fail. Then `payload.name` throws a `TypeError` outside each `try` block.
+
+**LOW**
+- The response shows the absolute server path of the export file (`src/server.js:62`).
+- The export name has no allowlist. A client can create deep folders and overwrite other exports (`src/export.js:14`).
+- The request body has no size limit (`src/server.js:16`).
+- The route does not validate `page` and `pageSize` (`src/server.js:31`). The bug 001 report has the same finding.
+
+**INFO**
+- The containment check does not resolve symbolic links (`src/export.js:11`).
+- The route finds the validation error by its message text (`src/server.js:57`).
+
+Each finding in the report has a remediation. I did not run the attack requests. The findings come from a review of the code and of Node.js behavior.
+
+-----
+
+[bug 004] unit-test-generator model=claude-haiku-5-5 effort=low PASS
+
+----- 004/unit-test-generator output -----
+I wrote the unit tests for bug 004 and the full suite passes.
+
+- **Test file:** `tests/bug-004.test.js` has 7 tests. They cover `exportOrders` in `src/export.js` and the `POST /export` route in `src/server.js`.
+- **Coverage:** The tests check these cases:
+  - A valid name writes inside the export folder.
+  - A nested name is accepted.
+  - A `../` traversal name is rejected and writes nothing outside.
+  - An absolute path outside the folder is rejected.
+  - A sibling folder with a shared prefix is rejected.
+  - `POST /export` returns 400 for a traversal name.
+  - `POST /export` returns 200 for a valid name.
+- **Results:** `npm test` reports 53 of 53 passing. All 7 bug 004 tests pass.
+- **Report:** `context/bugs/004/test-report.md` has the FIRST check. All five principles pass.
+
+I did not run the new tests against the code before the fix. The traversal tests should fail on the old code, but I did not confirm that. I did not change any file in `src/`.
+
+-----
+
+Bug 001: COMPLETE
+Bug 002: COMPLETE
+Bug 003: COMPLETE
+Bug 004: COMPLETE
+Pipeline result: PASS
+Run log: logs/pipeline-2026-12-19T12-40-16-899Z.log

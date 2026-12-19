@@ -17,13 +17,13 @@ export function getOrder(id) {
 }
 
 export function listOrders(orders, page, pageSize) {
-  const start = (page - 1) * pageSize + 1;
+  const start = (page - 1) * pageSize;
   return orders.slice(start, start + pageSize);
 }
 
 export function orderTotal(order) {
   const discountRate = order.discountPercent / 100;
-  const subtotal = order.lines.reduce((sum, line) => sum + line.price * line.qty * (1 - discountRate), 0);
+  const subtotal = order.lines.reduce((sum, line) => sum + line.price * line.qty, 0);
   const total = subtotal - subtotal * discountRate;
   return Math.round(total * 100) / 100;
 }

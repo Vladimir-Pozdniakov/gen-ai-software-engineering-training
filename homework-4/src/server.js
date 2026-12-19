@@ -50,7 +50,15 @@ export function createServer() {
       if (typeof payload.name !== 'string' || payload.name === '') {
         return send(res, 400, { error: 'name is required' });
       }
-      const file = exportOrders(payload.name, getOrders());
+      let file;
+      try {
+        file = exportOrders(payload.name, getOrders());
+      } catch (err) {
+        if (err.message === 'invalid export name') {
+          return send(res, 400, { error: 'invalid export name' });
+        }
+        throw err;
+      }
       return send(res, 200, { file });
     }
 
