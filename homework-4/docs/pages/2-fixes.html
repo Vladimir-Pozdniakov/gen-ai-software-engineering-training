@@ -1,0 +1,108 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Fixes applied by the Bug Fixer</title><style>
+body{font:14px/1.45 ui-monospace,Menlo,monospace;background:#0f1419;color:#e6e6e6;margin:0;padding:24px;max-width:1100px}
+h1{font-size:20px;color:#7fd1ae}h2{font-size:15px;color:#e5c07b;margin:22px 0 6px}
+pre{background:#1a2029;border:1px solid #2c3644;border-radius:6px;padding:12px;white-space:pre-wrap;word-break:break-word;margin:0}
+</style></head><body><h1>Fixes applied by the Bug Fixer</h1><h2>git diff homework-4-before -- src</h2><pre class="">diff --git a/homework-4/src/auth.js b/homework-4/src/auth.js
+index befc080..7e53edd 100644
+--- a/homework-4/src/auth.js
++++ b/homework-4/src/auth.js
+@@ -1,8 +1,11 @@
+ // API key check for protected routes.
++import { createHash, timingSafeEqual } from 'node:crypto';
+ 
+-const API_KEY = 'sk-orders-7f3a91c2d4e8';
++const digest = (value) =&gt; createHash('sha256').update(value).digest();
+ 
+ export function isAuthorized(providedKey) {
++  const expectedKey = process.env.ORDERS_API_KEY;
++  if (!expectedKey) return false;
+   if (typeof providedKey !== 'string') return false;
+-  return providedKey === API_KEY;
++  return timingSafeEqual(digest(providedKey), digest(expectedKey));
+ }
+diff --git a/homework-4/src/export.js b/homework-4/src/export.js
+index 6e03a45..f7f61a1 100644
+--- a/homework-4/src/export.js
++++ b/homework-4/src/export.js
+@@ -6,7 +6,11 @@ export const EXPORT_DIR = process.env.EXPORT_DIR || path.resolve('exports');
+ 
+ export function exportOrders(name, orders) {
+   fs.mkdirSync(EXPORT_DIR, { recursive: true });
+-  const target = path.join(EXPORT_DIR, name);
++  const root = path.resolve(EXPORT_DIR);
++  const target = path.resolve(root, name);
++  if (target !== root &amp;&amp; !target.startsWith(root + path.sep)) {
++    throw new Error('invalid export name');
++  }
+   fs.mkdirSync(path.dirname(target), { recursive: true });
+   fs.writeFileSync(target, JSON.stringify(orders, null, 2));
+   return target;
+diff --git a/homework-4/src/orders.js b/homework-4/src/orders.js
+index 660737c..a051cc9 100644
+--- a/homework-4/src/orders.js
++++ b/homework-4/src/orders.js
+@@ -17,13 +17,13 @@ export function getOrder(id) {
+ }
+ 
+ export function listOrders(orders, page, pageSize) {
+-  const start = (page - 1) * pageSize + 1;
++  const start = (page - 1) * pageSize;
+   return orders.slice(start, start + pageSize);
+ }
+ 
+ export function orderTotal(order) {
+   const discountRate = order.discountPercent / 100;
+-  const subtotal = order.lines.reduce((sum, line) =&gt; sum + line.price * line.qty * (1 - discountRate), 0);
++  const subtotal = order.lines.reduce((sum, line) =&gt; sum + line.price * line.qty, 0);
+   const total = subtotal - subtotal * discountRate;
+   return Math.round(total * 100) / 100;
+ }
+diff --git a/homework-4/src/server.js b/homework-4/src/server.js
+index d0aa25d..e17fddd 100644
+--- a/homework-4/src/server.js
++++ b/homework-4/src/server.js
+@@ -50,7 +50,15 @@ export function createServer() {
+       if (typeof payload.name !== 'string' || payload.name === '') {
+         return send(res, 400, { error: 'name is required' });
+       }
+-      const file = exportOrders(payload.name, getOrders());
++      let file;
++      try {
++        file = exportOrders(payload.name, getOrders());
++      } catch (err) {
++        if (err.message === 'invalid export name') {
++          return send(res, 400, { error: 'invalid export name' });
++        }
++        throw err;
++      }
+       return send(res, 200, { file });
+     }
+ 
+</pre>
+<h2>context/bugs/001/fix-summary.md (Overall Status)</h2><pre class="">
+
+Result: PASS
+
+The change matches the plan, and all tests related to bug 001 pass. The two failing tests relate to the discount defect of a different bug.
+
+</pre>
+<h2>context/bugs/002/fix-summary.md (Overall Status)</h2><pre class="">
+
+Result: PASS
+
+The change matches the plan, and all 30 tests pass, including the two `orderTotal` discount tests.
+
+</pre>
+<h2>context/bugs/003/fix-summary.md (Overall Status)</h2><pre class="">
+
+Result: PASS
+
+The change matches the plan, and all 36 tests pass.
+
+</pre>
+<h2>context/bugs/004/fix-summary.md (Overall Status)</h2><pre class="">
+
+Result: PASS
+Both changes match the plan, and all 46 tests pass. No test for bug 004 exists in `tests/` yet.
+
+</pre></body></html>

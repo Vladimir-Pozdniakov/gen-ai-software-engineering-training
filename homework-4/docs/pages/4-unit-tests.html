@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Unit tests: npm test</title><style>
+body{font:14px/1.45 ui-monospace,Menlo,monospace;background:#0f1419;color:#e6e6e6;margin:0;padding:24px;max-width:1100px}
+h1{font-size:20px;color:#7fd1ae}h2{font-size:15px;color:#e5c07b;margin:22px 0 6px}
+pre{background:#1a2029;border:1px solid #2c3644;border-radius:6px;padding:12px;white-space:pre-wrap;word-break:break-word;margin:0}
+</style></head><body><h1>Unit tests: npm test</h1><h2>npm test (summary lines)</h2><pre class="">ok 1 - bug 001: page 1 starts with the first element
+ok 2 - bug 001: page 2 starts right after the last element of page 1
+ok 3 - bug 001: the last partial page keeps the final element
+ok 4 - bug 001: a page size of 1 returns the first element on page 1
+ok 5 - bug 001: every element appears exactly once across all pages
+ok 6 - bug 001: an empty list returns an empty page
+ok 7 - bug 002: one 10 percent discount on 100.00 gives 90.00, not 81.00
+ok 8 - bug 002: one 25 percent discount on three lines gives 90.00
+ok 9 - bug 002: a 20 percent discount on two lines gives 104.00
+ok 10 - bug 002: a discount of 0 percent does not change the total
+ok 11 - bug 002: the discount applies once before rounding to the cent
+ok 12 - bug 002: catalog order 2 with a 10 percent discount totals 90.00
+ok 13 - bug 003: returns true when the provided key equals ORDERS_API_KEY
+ok 14 - bug 003: returns false when the provided key differs from ORDERS_API_KEY
+ok 15 - bug 003: returns false for a key that is a prefix of ORDERS_API_KEY
+ok 16 - bug 003: returns false for a key that extends ORDERS_API_KEY
+ok 17 - bug 003: fails closed when ORDERS_API_KEY is not set
+ok 18 - bug 003: fails closed when ORDERS_API_KEY is an empty string
+ok 19 - bug 003: an empty provided key does not match a configured key
+ok 20 - bug 003: returns false for a non-string provided key
+ok 21 - bug 003: the removed hardcoded key is rejected
+ok 22 - bug 003: the key is read at call time, not at module load
+ok 23 - bug 004: exportOrders writes a valid name inside the export folder
+ok 24 - bug 004: exportOrders accepts a nested name inside the export folder
+ok 25 - bug 004: exportOrders rejects a relative traversal name
+ok 26 - bug 004: exportOrders rejects an absolute path outside the export folder
+ok 27 - bug 004: exportOrders rejects a sibling folder that shares the export prefix
+ok 28 - bug 004: POST /export answers 400 for a traversal name and writes nothing
+ok 29 - bug 004: POST /export answers 200 and writes a valid name
+ok 30 - listOrders returns an empty page past the end
+ok 31 - listOrders keeps the order of ids
+ok 32 - listOrders page 1 starts with the first order
+ok 33 - listOrders page 2 follows page 1
+ok 34 - orderTotal sums line prices without a discount
+ok 35 - orderTotal rounds to the cent
+ok 36 - orderTotal applies one 10 percent discount to 100.00
+ok 37 - orderTotal applies one 25 percent discount to several lines
+ok 38 - splitList keeps commas inside parentheses
+ok 39 - parseAgentFile reads the frontmatter keys
+ok 40 - parseAgentFile rejects a file without a model
+ok 41 - real agent files declare name, model and effort
+ok 42 - selectBugs rejects an unknown id
+ok 43 - violations lists only writes outside the allowed paths
+ok 44 - a full run goes through all agents in order and passes
+ok 45 - security and test agents run at the same time
+ok 46 - bugs run one after another in id order
+ok 47 - a FAIL from the verifier stops the bug before the planner
+ok 48 - a FAIL from the fixer stops security and test agents
+ok 49 - a failed bug stops the run and skips later bugs
+ok 50 - a non-zero agent exit code fails the step
+ok 51 - the git guard fails a step that writes outside its allowed paths
+ok 52 - request without an API key gets 401
+ok 53 - request with a wrong API key gets 401
+# tests 53
+# pass 53
+# fail 0</pre>
+<h2>context/bugs/001/test-report.md</h2><pre class=""># Test Report: Bug 001
+
+## Test Command
+
+`npm test`
+
+## Results
+
+- Pass: 28
+- Fail: 2
+- Total: 30
+
+The 6 tests for bug 001 pass.
+The 2 failing tests are in `tests/orders.test.js`. They test the discount logic in `orderTotal`. That defect is not part of bug 001.
+
+## Test Files
+
+- `tests/bug-001.test.js` (new file, 6 tests)
+
+## FIRST Check
+
+F: PASS - Each bug 001 test runs in under 1 ms. No test uses a delay or a network call.
+I: PASS - Each test builds its own array with `makeOrders`. No test reads data from another test.
+R: PASS - The tests use no time, no random values, no files and no working directory.
+S: PASS - Each test uses `assert.deepEqual` or `assert.equal` from `node:assert/strict`.
+T: PASS - The tests target `listOrders` in `src/orders.js`, the function that the fix changed. The tests check page 1, page 2, the last partial page, a page size of 1, full coverage across pages, and an empty list. The fail-before-fix result is not run. It is expected from the code: the old `+1` offset returns `[2, 3]` for page 1 of five items with page size 2.
+
+## Failures
+
+```
+not ok 13 - orderTotal applies one 10 percent discount to 100.00
+  location: tests/orders.test.js:34:1
+  error: Expected values to be strictly equal: 81 !== 90
+
+not ok 14 - orderTotal applies one 25 percent discount to several lines
+  location: tests/orders.test.js:39:1
+  error: Expected values to be strictly equal: 67.5 !== 90
+```
+
+These failures are not caused by bug 001. They belong to the discount defect in `orderTotal`. The test files for them were not changed.
+</pre>
+<h2>context/bugs/002/test-report.md</h2><pre class=""># Test Report: Bug 002
+
+## Test Command
+
+`npm test`
+
+## Results
+
+- Whole suite: 36 tests pass. 0 tests fail.
+- Bug 002 test file: 6 tests pass. 0 tests fail.
+
+## Test Files
+
+- `tests/bug-002.test.js`
+
+## FIRST Check
+
+F: PASS - The tests call one pure function with small inputs. The whole suite ran in about 3.7 seconds.
+I: PASS - Each test builds its own order data. No test changes shared state.
+R: PASS - The tests use no time, random values, files, or environment variables.
+S: PASS - Each test checks its result with `assert.equal` from `node:assert/strict`.
+T: PASS - The tests target `orderTotal` in `src/orders.js`, the function that the fix changed. Before the fix, the 10 percent case gave 81.00 instead of 90.00. The tests check that value, so they fail on the old code. This was checked by calculation, not by running the old code.
+
+## Failures
+
+None.
+</pre>
+<h2>context/bugs/003/test-report.md</h2><pre class=""># Test Report: Bug 003
+
+## Test Command
+
+```
+npm test
+```
+
+## Results
+
+- Bug 003 tests: 10 pass, 0 fail.
+- Full suite: 46 pass, 0 fail.
+
+## Test Files
+
+- tests/bug-003.test.js
+
+## FIRST Check
+
+F: PASS - The full suite runs in about 3.8 seconds. The bug 003 tests use no delay and no network.
+I: PASS - Each test sets its own `ORDERS_API_KEY` value. The helper restores the old value in a `finally` block.
+R: PASS - The tests use fixed keys only. They do not use time, random values or the working directory.
+S: PASS - Each test uses `assert.equal` from `node:assert/strict`. No test uses `console.log` as its check.
+T: PASS - The tests target `isAuthorized` in `src/auth.js`, the only changed file. They check the new env-based and timing-safe behavior. Run against the pre-fix code was not done, so the fail-before check is not verified.
+
+## Failures
+
+None.
+</pre>
+<h2>context/bugs/004/test-report.md</h2><pre class=""># Test Report: Bug 004
+
+## Test Command
+
+`npm test`
+
+## Results
+
+- Full suite: 53 tests pass, 0 tests fail.
+- Bug 004 tests (`tests/bug-004.test.js`): 7 tests pass, 0 tests fail.
+
+## Test Files
+
+- `tests/bug-004.test.js` (new file)
+
+## FIRST Check
+
+F: PASS - Bug 004 file runs in about 80 ms. The full suite runs in about 4 seconds.
+I: PASS - Each test uses its own file name. The file passes when run alone with `node --test tests/bug-004.test.js`.
+R: PASS - Files go to a temporary directory from `fs.mkdtempSync`. The directory is removed in `after`. `EXPORT_DIR` and `ORDERS_API_KEY` are restored when the file ends.
+S: PASS - Each test uses `node:assert/strict` checks. Results are pass or fail only.
+T: PASS - Tests cover `exportOrders` in `src/export.js` and the `POST /export` route in `src/server.js`. Both changed in the fix. The tests check the new containment check and the 400 response. The tests were not run against the code before the fix.
+
+## Failures
+
+None.
+</pre></body></html>

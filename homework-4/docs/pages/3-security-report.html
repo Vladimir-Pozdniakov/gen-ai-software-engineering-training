@@ -1,0 +1,325 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Security Verifier reports</title><style>
+body{font:14px/1.45 ui-monospace,Menlo,monospace;background:#0f1419;color:#e6e6e6;margin:0;padding:24px;max-width:1100px}
+h1{font-size:20px;color:#7fd1ae}h2{font-size:15px;color:#e5c07b;margin:22px 0 6px}
+pre{background:#1a2029;border:1px solid #2c3644;border-radius:6px;padding:12px;white-space:pre-wrap;word-break:break-word;margin:0}
+</style></head><body><h1>Security Verifier reports</h1><h2>context/bugs/001/security-report.md</h2><pre class=""># Security Report: Bug 001
+
+## Summary
+
+| Severity | Findings |
+|----------|----------|
+| CRITICAL | 0 |
+| HIGH     | 0 |
+| MEDIUM   | 0 |
+| LOW      | 1 |
+| INFO     | 1 |
+
+Files reviewed:
+
+- `src/orders.js`
+
+The fix changes one line: `src/orders.js:20`. The new start index does not add a security problem. The fix also does not remove the two problems below. These problems were in the file before the fix.
+
+## Findings
+
+### [LOW] listOrders does not validate page and pageSize
+- Location: `src/orders.js:19`
+- Description: `listOrders(orders, page, pageSize)` uses `page` and `pageSize` without a check. The values come from the query string of `GET /orders`. `Array.prototype.slice` counts negative indexes from the end of the array. These are the results:
+  - `page=-1&amp;pageSize=2` gives `start = -4` and returns orders 2 and 3, not an empty page.
+  - `page=1.5&amp;pageSize=2` gives `start = 1` and returns a page that does not align with the other pages.
+  - A very large `pageSize`, for example `1000000000`, returns all orders in one response. The function has no upper limit.
+  
+  All requests must pass the API key check first. Thus, a caller gets no data that the caller cannot already get. The risk is incorrect results and large responses when the data set grows.
+- Remediation: Validate the two values before you calculate `start` (`src/orders.js:20`). Accept only integers where `page &gt;= 1` and `1 &lt;= pageSize &lt;= MAX_PAGE_SIZE` (for example, 100). Throw an error or return an empty page for other values. Make the route send HTTP 400 for invalid values.
+
+### [INFO] getOrders and getOrder return the internal mutable data
+- Location: `src/orders.js:12`
+- Description: `getOrders()` returns the module-level `ORDERS` array. `getOrder(id)` (`src/orders.js:16`) returns an object from that array. A caller can change the array or an order object. The change then has an effect on all later requests. No current caller changes the data, so this is not a vulnerability now.
+- Remediation: Return a copy, for example `structuredClone(ORDERS)`, or freeze the data with `Object.freeze` at load time.
+
+## Categories Checked
+
+| Category | Result |
+|----------|--------|
+| Injection | No finding. The file has no database query, shell command, `eval`, dynamic `import` or file path. |
+| Hardcoded secrets | No finding. The file contains only sample order data. It has no key, token or password. |
+| Insecure comparisons | No finding. `getOrder` uses strict equality (`===`) on a numeric id. The file compares no secret values. |
+| Missing input validation | 1 finding (LOW): `listOrders` does not validate `page` and `pageSize`. |
+| Unsafe dependencies | No finding. `src/orders.js` imports no module. `package.json` declares no dependencies. |
+| XSS or CSRF | Not applicable. The module returns data and makes no HTML. The server sends `application/json`. |
+
+Other note: `orderTotal` (`src/orders.js:24`) applies the discount two times. This is a calculation defect, not a security defect. A different bug tracks it. This report does not count it as a finding.
+
+## References
+
+- `context/bugs/001/fix-summary.md`
+- `context/bugs/001/implementation-plan.md`
+- `src/orders.js`
+- `src/server.js:31` (read for context only: the source of `page` and `pageSize`)
+- `package.json`
+- MDN: `Array.prototype.slice()` with negative indexes
+- OWASP Top 10 2021, A03 Injection and A04 Insecure Design (input validation)
+- CWE-20: Improper Input Validation
+</pre>
+<h2>context/bugs/002/security-report.md</h2><pre class=""># Security Report: Bug 002
+
+## Summary
+
+| Severity | Findings |
+|----------|----------|
+| CRITICAL | 0 |
+| HIGH     | 0 |
+| MEDIUM   | 0 |
+| LOW      | 2 |
+| INFO     | 2 |
+
+Files reviewed:
+
+- `src/orders.js`
+
+The fix changes one line: `src/orders.js:26`. The line sum no longer applies the discount. The fix adds no security problem. The fix also does not remove the four problems below. These problems were in the file before the fix.
+
+## Findings
+
+### [LOW] orderTotal does not validate discountPercent, price and qty
+- Location: `src/orders.js:25`
+- Description: `orderTotal(order)` uses `order.discountPercent`, `line.price` and `line.qty` without a check. These are the results for incorrect values:
+  - `discountPercent: 150` gives a negative total. For example, a subtotal of 100 gives a total of -50.
+  - `discountPercent: -20` adds a surcharge. A subtotal of 100 gives a total of 120.
+  - A missing `discountPercent` gives `NaN`. `JSON.stringify` sends `NaN` as `null` in the `GET /orders/:id` response.
+  - A negative `price` or `qty` decreases the subtotal.
+
+  Now the values come only from the seeded `ORDERS` array (`src/orders.js:3`). No request can change them. Thus, an attacker cannot use this problem now. The risk increases if a later change lets clients send orders or discounts.
+- Remediation: Validate the values at the start of `orderTotal`. Accept only a finite `discountPercent` where `0 &lt;= discountPercent &lt;= 100`. Accept only a finite `price &gt;= 0` and an integer `qty &gt;= 1`. Throw an error for other values. Make the route send HTTP 400 or HTTP 500 for the error.
+
+### [LOW] listOrders does not validate page and pageSize
+- Location: `src/orders.js:19`
+- Description: `listOrders(orders, page, pageSize)` uses `page` and `pageSize` without a check. The values come from the query string of `GET /orders`. `Array.prototype.slice` counts negative indexes from the end of the array. These are the results:
+  - `page=-1&amp;pageSize=2` gives `start = -4` and returns orders 2 and 3, not an empty page.
+  - `page=1.5&amp;pageSize=2` gives `start = 1` and returns a page that does not align with the other pages.
+  - A very large `pageSize` returns all orders in one response. The function has no upper limit.
+
+  The security report for bug 001 also records this problem. The bug 002 fix does not change it.
+- Remediation: Validate the two values before you calculate `start` (`src/orders.js:20`). Accept only integers where `page &gt;= 1` and `1 &lt;= pageSize &lt;= MAX_PAGE_SIZE` (for example, 100). Throw an error for other values. Make the route send HTTP 400 for invalid values.
+
+### [INFO] orderTotal uses floating-point numbers for money
+- Location: `src/orders.js:26`
+- Description: `orderTotal` calculates money with JavaScript floating-point numbers. Then it rounds with `Math.round(total * 100) / 100` (`src/orders.js:28`). Floating-point numbers cannot show all decimal values exactly. Thus, some half-cent values round down when they must round up. For example, `Math.round(1.005 * 100) / 100` gives `1`, not `1.01`. The seeded orders give correct totals. This is a correctness risk, not a vulnerability now.
+- Remediation: Keep prices in integer cents. Calculate the subtotal and the discount in cents. Use one documented rounding rule. Convert to a decimal value only when you send the response.
+
+### [INFO] getOrders and getOrder return the internal mutable data
+- Location: `src/orders.js:12`
+- Description: `getOrders()` returns the module-level `ORDERS` array. `getOrder(id)` (`src/orders.js:16`) returns an object from that array. A caller can change the array, an order or its `discountPercent`. The change then has an effect on all later requests and on `orderTotal`. No current caller changes the data, so this is not a vulnerability now.
+- Remediation: Return a copy, for example `structuredClone(ORDERS)`. As an alternative, freeze the data with `Object.freeze` at load time.
+
+## Categories Checked
+
+| Category | Result |
+|----------|--------|
+| Injection | No finding. The file has no database query, shell command, `eval`, dynamic `import` or file path. |
+| Hardcoded secrets | No finding. The file contains only sample order data. It has no key, token or password. |
+| Insecure comparisons | No finding. `getOrder` uses strict equality (`===`) on a numeric id. The file compares no secret values. |
+| Missing input validation | 2 findings (LOW): `orderTotal` does not validate its order values. `listOrders` does not validate `page` and `pageSize`. |
+| Unsafe dependencies | No finding. `src/orders.js` imports no module. `package.json` declares no dependencies. |
+| XSS or CSRF | Not applicable. The module returns data and makes no HTML. The server sends `application/json`. |
+
+## References
+
+- `context/bugs/002/fix-summary.md`
+- `context/bugs/002/implementation-plan.md`
+- `context/bugs/001/security-report.md` (the same `listOrders` and mutable data findings)
+- `src/orders.js`
+- `src/server.js:31` and `src/server.js:40` (read for context only: the callers of `listOrders` and `orderTotal`)
+- `package.json`
+- MDN: `Array.prototype.slice()` with negative indexes
+- OWASP Top 10 2021, A04 Insecure Design (input validation)
+- CWE-20: Improper Input Validation
+- CWE-1339: Insufficient Precision or Accuracy of a Real Number
+</pre>
+<h2>context/bugs/003/security-report.md</h2><pre class=""># Security Report: Bug 003
+
+## Summary
+
+| Severity | Findings |
+|----------|----------|
+| CRITICAL | 0 |
+| HIGH     | 0 |
+| MEDIUM   | 1 |
+| LOW      | 1 |
+| INFO     | 1 |
+
+Files reviewed:
+
+- `src/auth.js`
+
+The fix removes the hardcoded key from `src/auth.js`. The code now reads the key from `ORDERS_API_KEY` at `src/auth.js:7`. The comparison at `src/auth.js:10` uses `timingSafeEqual` on two SHA-256 digests. The digests always have 32 bytes, so the comparison time does not show the key length or a matching prefix. The code fails closed when the variable is not set or is empty (`src/auth.js:8`). The code rejects a value that is not a string (`src/auth.js:9`).
+
+The fix closes the two defects of bug 003. The findings below are residual risks.
+
+## Findings
+
+### [MEDIUM] The old API key is still in git history and is not rotated
+- Location: `src/auth.js:7`
+- Description: The old key (it starts with `sk-orders-`; this report does not repeat the full value) was at line 3 of `src/auth.js` in the committed version (`HEAD`, commit `73113d9`). The working tree change removes the key from the current file. The value stays in the git history and in all clones and forks of the repository. A person with read access to the repository can get the key. The key gives access to all protected routes of any deployment that still accepts it:
+  - a deployment that still runs the old code;
+  - a deployment where the operator sets `ORDERS_API_KEY` to the old value.
+- Remediation:
+  - Treat the old key as compromised.
+  - Generate a new random key, for example `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`.
+  - Set the new key in `ORDERS_API_KEY` for each deployment. Never use the old value again.
+  - Deploy the fixed code to all environments.
+  - If the repository is public, remove the value from history with `git filter-repo` and force-push. Rotation is still necessary, because existing clones keep the value.
+  - Add a secret scanner, for example `gitleaks`, to a pre-commit hook or to CI.
+
+### [LOW] The code accepts a weak value of ORDERS_API_KEY
+- Location: `src/auth.js:8`
+- Description: The check `if (!expectedKey) return false;` rejects only a missing or empty value. The code accepts a short or easy value, for example `a` or `test-key`. An attacker can guess a weak key with a small number of requests. `src/auth.js` does not limit the number of attempts. A strong random key makes a brute-force attack not practical.
+- Remediation: Make the server check the key length at startup. Require a minimum length, for example 32 characters. Stop the server with a clear error when the key is too short. Tell operators in the documentation to generate the key with `crypto.randomBytes(32)`.
+
+### [INFO] A missing ORDERS_API_KEY gives 401 for all requests and no log message
+- Location: `src/auth.js:8`
+- Description: When `ORDERS_API_KEY` is not set, `isAuthorized` returns `false` for each request. This fail-closed behavior is correct and safe. But the server writes no message about the cause. An operator sees only 401 responses. The operator can then try an unsafe workaround, for example a hardcoded key in the code again.
+- Remediation: Check `ORDERS_API_KEY` one time when the server starts. Write a clear error message and stop the process when the value is missing. Do not write the key value to the log.
+
+## Categories Checked
+
+| Category | Result |
+|----------|--------|
+| Injection | No finding. `src/auth.js` has no query, shell command, `eval`, dynamic `import` or file path. The provided key goes only into `createHash().update()`. |
+| Hardcoded secrets | Fixed in the current file. `src/auth.js` has no key, token or password now. 1 finding (MEDIUM): the old key is still in git history and is not rotated. |
+| Insecure comparisons | No finding. `src/auth.js:10` uses `timingSafeEqual` on two 32-byte SHA-256 digests. The comparison does not show the key length or a matching prefix. The early returns at lines 8 and 9 depend only on the server configuration and the input type. They do not show data about the key. |
+| Missing input validation | No finding for the provided key. Line 9 rejects `undefined`, `null`, numbers and arrays. The Node.js HTTP parser limits the header size (16 KB by default), so the hash work for each request has a limit. 1 finding (LOW): the code does not validate the strength of `ORDERS_API_KEY`. |
+| Unsafe dependencies | No finding. `src/auth.js` imports only the built-in module `node:crypto`. `package.json` declares no dependencies. |
+| XSS or CSRF | Not applicable. `src/auth.js` makes no HTML. The client sends the key in the `x-api-key` header, not in a cookie, so a browser does not send it automatically. |
+
+Other note: `src/auth.js` has no limit on failed attempts. A rate limit belongs in the route layer (`src/server.js`). That file is not in the `Changed Files` list, so this report makes no finding for it.
+
+## References
+
+- `context/bugs/003/fix-summary.md`
+- `context/bugs/003/implementation-plan.md`
+- `src/auth.js`
+- `src/server.js:26` (read for context only: the source of the `x-api-key` value)
+- `package.json`
+- Node.js documentation: `crypto.timingSafeEqual(a, b)` and `crypto.createHash(algorithm)`
+- OWASP Top 10 2021, A02 Cryptographic Failures and A07 Identification and Authentication Failures
+- OWASP Secrets Management Cheat Sheet
+- CWE-798: Use of Hard-coded Credentials
+- CWE-208: Observable Timing Discrepancy
+- CWE-521: Weak Password Requirements
+</pre>
+<h2>context/bugs/004/security-report.md</h2><pre class=""># Security Report: Bug 004
+
+## Summary
+
+| Severity | Findings |
+|----------|----------|
+| CRITICAL | 0 |
+| HIGH     | 0 |
+| MEDIUM   | 2 |
+| LOW      | 4 |
+| INFO     | 2 |
+
+Files reviewed:
+
+- `src/export.js`
+- `src/server.js`
+
+The fix closes the path traversal of bug 004. `src/export.js:9-13` resolves the name against the absolute export folder. The code rejects each target that is not the folder or a path below it. The check uses `root + path.sep`, so a sibling folder such as `exports-evil` does not pass. The check also rejects an absolute name such as `/etc/x`, because `path.resolve` returns that absolute path. `src/server.js:56-59` changes the `invalid export name` error into a `400` response.
+
+The findings below are residual risks in the two changed files. The two MEDIUM findings let an authenticated client stop the server with one request.
+
+## Findings
+
+### [MEDIUM] A file system error in POST /export stops the server
+- Location: `src/server.js:60`
+- Description: The route catches only the `invalid export name` error. It throws all other errors again (`throw err;`). The request handler is an `async` function, so the error becomes an unhandled promise rejection. `package.json` requires Node.js 22. In Node.js 15 and later, an unhandled rejection stops the process. An authenticated client can cause a file system error with one request:
+  - `{"name":"."}`: the check at `src/export.js:11` accepts `target === root`. Then `fs.writeFileSync` at `src/export.js:15` tries to write to the export folder and fails with `EISDIR`.
+  - `{"name":"a\u0000b"}`: `fs.mkdirSync` and `fs.writeFileSync` fail with `ERR_INVALID_ARG_VALUE` for a null byte.
+  - A name longer than the file system limit: the write fails with `ENAMETOOLONG`.
+  - `{"name":"sub/a.json"}`, then `{"name":"sub"}`: the second write fails with `EISDIR`.
+  - `{"name":"a.json"}`, then `{"name":"a.json/b.json"}`: `fs.mkdirSync` fails with `EEXIST` or `ENOTDIR`.
+
+  The server then stops for all clients. This is a denial of service.
+- Remediation:
+  - Reject `target === root` in `src/export.js:11`. A file name must never resolve to the folder itself.
+  - Reject a name that contains a null byte or a control character before the path operations.
+  - In `src/server.js`, catch all other errors of `exportOrders`. Answer `500` with a generic message, for example `{"error":"export failed"}`. Do not send the error text to the client.
+  - Add one `try/catch` around the full request handler in `createServer`. Answer `500` there, so that no route error can stop the process.
+
+### [MEDIUM] A JSON body of `null` stops the server
+- Location: `src/server.js:50`
+- Description: `JSON.parse` at `src/server.js:46` accepts the body `null` and returns `null`. The parse does not fail, so the `invalid json` branch does not run. The expression `payload.name` at line 50 then throws a `TypeError`. The error is outside each `try` block. It becomes an unhandled promise rejection and stops the process on Node.js 22. An authenticated client can stop the server with this one request: `curl -X POST localhost:3000/export -H 'x-api-key: &lt;key&gt;' -d 'null'`.
+- Remediation:
+  - After the parse, check that `payload` is a plain object: `payload !== null &amp;&amp; typeof payload === 'object' &amp;&amp; !Array.isArray(payload)`.
+  - Answer `400` with `{"error":"invalid json"}` when the check fails.
+  - Add the top-level `try/catch` of the previous finding as a second safety layer.
+
+### [LOW] The response shows the absolute server path of the export file
+- Location: `src/server.js:62`
+- Description: The route sends `{ file }`. `exportOrders` returns the absolute path at `src/export.js:16`, for example `/Users/&lt;user&gt;/.../exports/ok.json`. The value shows the user name of the server account and the folder layout. An attacker can use this data to plan other attacks.
+- Remediation: Return only the file name relative to the export folder, for example `path.relative(root, target)`. Alternatively, return an export identifier.
+
+### [LOW] The export name has no allowlist, and an export can overwrite another export
+- Location: `src/export.js:14`
+- Description: The containment check limits the target to the export folder. Inside that folder, the code accepts each name:
+  - A name can contain subfolders. `fs.mkdirSync(..., { recursive: true })` at line 14 creates each level, so a client can create a deep folder tree.
+  - A name can have each extension, or none, for example `.htaccess` or `run.sh`.
+  - `fs.writeFileSync` at line 15 replaces an existing file. One client can overwrite the export of another client.
+
+  The risk is low because the folder is not served and the content is always order JSON. But the folder can contain unexpected files, and a client can lose data.
+- Remediation:
+  - Accept only a plain file name with an allowlist, for example `/^[A-Za-z0-9_-]{1,64}\.json$/`. Reject each name that does not match with `400`.
+  - With this allowlist, the code does not need the `fs.mkdirSync(path.dirname(target))` call at line 14.
+  - Use the flag `{ flag: 'wx' }` in `fs.writeFileSync` to refuse an overwrite. Answer `409` when the file exists.
+
+### [LOW] The request body has no size limit
+- Location: `src/server.js:16`
+- Description: `readBody` adds each chunk to the string `data`. It has no maximum size. An authenticated client can send a very large body to `POST /export`. The process then keeps the full body in memory and can stop with an out-of-memory error.
+- Remediation: Set a maximum body size, for example 16 KB. Count the bytes in the `data` handler. When the count is more than the limit, stop reading, destroy the request and answer `413`.
+
+### [LOW] GET /orders does not validate `page` and `pageSize`
+- Location: `src/server.js:31`
+- Description: Lines 31 and 32 change the query values with `Number(...)` and send them to `listOrders` with no check. A value such as `abc`, `-1`, `1.5`, `0` or `1e9` goes to `listOrders`. The route also sends these values back in the response. The `context/bugs/001/security-report.md` report has the same finding. The fix of bug 004 did not change these lines, but the file is in the `Changed Files` list.
+- Remediation: Accept only integers with `Number.isInteger`. Require `page &gt;= 1` and `1 &lt;= pageSize &lt;= 100`. Answer `400` for all other values.
+
+### [INFO] The containment check compares strings and does not resolve symbolic links
+- Location: `src/export.js:11`
+- Description: The check compares resolved path strings. It does not follow a symbolic link. If a link inside the export folder points to a folder outside, a name through that link passes the check. The write then goes outside the folder. No API route can create a link, so a client cannot use this now. An operator or another process can create such a link.
+- Remediation: Get the real path of the export folder with `fs.realpathSync(root)`. Make sure that the export folder contains no symbolic links. With the allowlist of the LOW finding above, a name cannot contain a folder, so this risk goes away.
+
+### [INFO] The route finds the validation error by its message text
+- Location: `src/server.js:57`
+- Description: The route compares `err.message === 'invalid export name'`. The two files must keep the same text. If a developer changes the text in `src/export.js:12`, the comparison fails. The route then throws the validation error again, and the first MEDIUM finding applies. A traversal name then stops the server and does not get a `400` response.
+- Remediation: Throw a specific error type from `src/export.js`, for example a class `InvalidExportNameError`, or set `err.code = 'EINVALIDNAME'`. Check the type or the code in `src/server.js`.
+
+## Categories Checked
+
+| Category | Result |
+|----------|--------|
+| Injection | Path traversal fixed. `src/export.js:9-13` keeps the target inside the export folder. The check rejects `../outside.json`, `a/../../x`, absolute names and sibling folders such as `exports-evil`. No SQL, shell command, `eval` or dynamic `import` in the two files. 1 finding (INFO): the check does not resolve symbolic links. |
+| Hardcoded secrets | No finding. The two files contain no key, token or password. `src/server.js:26` gets the key from the `x-api-key` header and sends it to `isAuthorized`. |
+| Insecure comparisons | No security comparison problem. The containment check uses `root + path.sep`, so a shared prefix does not pass. 1 finding (INFO): the route matches the error by its message text. |
+| Missing input validation | 5 findings. MEDIUM: a file system error stops the server. MEDIUM: a `null` JSON body stops the server. LOW: no allowlist for the export name, and no overwrite protection. LOW: no size limit for the request body. LOW: no validation of `page` and `pageSize`. |
+| Unsafe dependencies | No finding. The two files import only the built-in modules `node:fs`, `node:path`, `node:http` and `node:url`, and local modules. `package.json` declares no dependencies. |
+| XSS or CSRF | Not applicable. All responses use `content-type: application/json` and contain no HTML. The client sends the key in the `x-api-key` header, not in a cookie. A browser does not send this header automatically, and a cross-origin request with this header needs a CORS preflight. The server sends no CORS headers. |
+| Information disclosure (extra check) | 1 finding (LOW): the response shows the absolute server path of the export file. |
+
+## References
+
+- `context/bugs/004/fix-summary.md`
+- `context/bugs/004/implementation-plan.md`
+- `context/bugs/001/security-report.md` (same finding for `page` and `pageSize`)
+- `src/export.js`
+- `src/server.js`
+- `package.json` (`engines.node &gt;= 22`, no dependencies)
+- Node.js documentation: `path.resolve`, `fs.writeFileSync` (flag `wx`), `fs.realpathSync`, and the `--unhandled-rejections` default (`throw` since Node.js 15)
+- OWASP Top 10 2021, A01 Broken Access Control and A04 Insecure Design
+- OWASP Path Traversal and OWASP File Upload Cheat Sheet (file name allowlist)
+- CWE-22: Improper Limitation of a Pathname to a Restricted Directory
+- CWE-59: Improper Link Resolution Before File Access
+- CWE-248: Uncaught Exception
+- CWE-400: Uncontrolled Resource Consumption
+- CWE-209: Generation of Error Message Containing Sensitive Information
+- CWE-200: Exposure of Sensitive Information to an Unauthorized Actor
+</pre></body></html>
