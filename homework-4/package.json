@@ -4,9 +4,12 @@
   "private": true,
   "description": "Small orders API used as the target of the 4-agent pipeline.",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test \"tests/**/*.test.js\""
+    "test": "node --test \"tests/**/*.test.js\"",
+    "pipeline": "node scripts/run-pipeline.mjs"
   }
 }
