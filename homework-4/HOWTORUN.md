@@ -57,7 +57,7 @@ Always start from the before state. See "Restore the before state" below.
    ```
 
 The runner prints one line for the start and one line for the end of each agent.
-It writes a full log in `logs/`.
+It writes a full log in `_logs`.
 The exit code is 0 only if every selected bug completes.
 
 A full run makes about 24 model calls. It takes several minutes.

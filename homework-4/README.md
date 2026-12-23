@@ -87,7 +87,7 @@ The runner adds the text of each skill to the agent prompt. The agent does not s
 - The Security Verifier can write only `security-report.md`.
 - The runner gates on a `Result: PASS` or `Result: FAIL` line in `verified-research.md` and `fix-summary.md`.
 - After each step the runner compares the files of the project before and after. A write outside the allowed paths fails the step.
-- The runner writes a log in `logs/`. A copy of the real run is in `docs/pipeline-run.txt`.
+- The runner writes a log in `_logs`. A copy of the real run is in `docs/pipeline-run.txt`.
 
 ## Results of the real run
 
